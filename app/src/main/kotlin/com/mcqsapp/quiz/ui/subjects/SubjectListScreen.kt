@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.RestartAlt
@@ -72,6 +73,7 @@ private const val SHARE_TEXT = "I'm practicing Computer Science MCQs with the \"
 fun SubjectListScreen(
     viewModel: SubjectListViewModel,
     onSubjectClick: (Subject) -> Unit,
+    onBookmarksClick: () -> Unit,
 ) {
     val stats by viewModel.userStats.collectAsStateWithLifecycle()
     val masteredCounts by viewModel.masteredCounts.collectAsStateWithLifecycle()
@@ -95,6 +97,10 @@ fun SubjectListScreen(
                     }
                     context.startActivity(Intent.createChooser(shareIntent, "Share app via"))
                     coroutineScope.launch { drawerState.close() }
+                },
+                onBookmarks = {
+                    coroutineScope.launch { drawerState.close() }
+                    onBookmarksClick()
                 },
                 onCredits = {
                     showCredits = true
@@ -174,6 +180,7 @@ fun SubjectListScreen(
 @Composable
 private fun AppDrawerContent(
     onShareApp: () -> Unit,
+    onBookmarks: () -> Unit,
     onCredits: () -> Unit,
     onResetProgress: () -> Unit,
 ) {
@@ -198,6 +205,13 @@ private fun AppDrawerContent(
             icon = { Icon(Icons.Filled.Share, contentDescription = null) },
             selected = false,
             onClick = onShareApp,
+            modifier = Modifier.padding(horizontal = 12.dp),
+        )
+        NavigationDrawerItem(
+            label = { Text("Bookmarks") },
+            icon = { Icon(Icons.Filled.Bookmark, contentDescription = null) },
+            selected = false,
+            onClick = onBookmarks,
             modifier = Modifier.padding(horizontal = 12.dp),
         )
         NavigationDrawerItem(

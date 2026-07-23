@@ -6,8 +6,13 @@ import com.mcqsapp.quiz.data.content.Question as ContentQuestion
 import com.mcqsapp.quiz.data.content.QuestionRepository
 import com.mcqsapp.quiz.data.progress.ProgressRepository
 import com.mcqsapp.quiz.sound.SoundPlayer
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 sealed interface QuizScreenState {
@@ -46,6 +51,8 @@ data class TopicScope(val startId: Int, val endId: Int)
 class QuizViewModel(
     private val slug: String,
     private val scope: TopicScope?,
+    /** When true, the session is restricted to this subject/scope's bookmarked questions only. */
+    private val bookmarkedOnly: Boolean = false,
     private val questionRepository: QuestionRepository,
     private val progressRepository: ProgressRepository,
     private val soundPlayer: SoundPlayer,
@@ -65,6 +72,13 @@ class QuizViewModel(
     private val _state = MutableStateFlow<QuizScreenState>(QuizScreenState.Loading)
     val state: StateFlow<QuizScreenState> = _state
 
+    private val currentQuestionId = MutableStateFlow<Int?>(null)
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val isBookmarked: StateFlow<Boolean> = currentQuestionId
+        .flatMapLatest { id -> if (id == null) flowOf(false) else progressRepository.observeIsBookmarked(slug, id) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
     init {
         viewModelScope.launch {
             loadQueue()
@@ -73,10 +87,14 @@ class QuizViewModel(
     }
 
     private suspend fun loadQueue() {
-        val questions = if (scope != null) {
+        var questions = if (scope != null) {
             questionRepository.getQuestionsInRange(slug, scope.startId, scope.endId)
         } else {
             questionRepository.getAllQuestions(slug)
+        }
+        if (bookmarkedOnly) {
+            val bookmarkedIds = progressRepository.getBookmarkedIds(slug)
+            questions = questions.filter { it.id in bookmarkedIds }
         }
         totalCount = questions.size
 
@@ -96,6 +114,7 @@ class QuizViewModel(
             QuizScreenState.Complete(masteredCount, totalCount, sessionCorrect, sessionAttempts)
         } else {
             questionNumber++
+            currentQuestionId.value = next.id
             QuizScreenState.Question(
                 question = next,
                 questionNumber = questionNumber,
@@ -162,6 +181,14 @@ class QuizViewModel(
 
         if (queue.isEmpty()) soundPlayer.playComplete()
         showNext()
+    }
+
+    fun toggleBookmark() {
+        val id = currentQuestionId.value ?: return
+        val newValue = !isBookmarked.value
+        viewModelScope.launch {
+            progressRepository.setBookmarked(slug, id, newValue)
+        }
     }
 
     fun resetProgress() {

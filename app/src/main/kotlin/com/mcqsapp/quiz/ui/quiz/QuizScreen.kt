@@ -1,5 +1,7 @@
 package com.mcqsapp.quiz.ui.quiz
 
+import android.content.Intent
+import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
@@ -22,10 +24,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -39,10 +45,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.mcqsapp.quiz.data.content.Question as ContentQuestion
 import com.mcqsapp.quiz.data.progress.ProgressRepository
 import com.mcqsapp.quiz.ui.components.DuoButton
 import com.mcqsapp.quiz.ui.theme.DuoGold
@@ -56,6 +66,7 @@ fun QuizScreen(
     onClose: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val isBookmarked by viewModel.isBookmarked.collectAsStateWithLifecycle()
 
     MCQSNightTheme {
         Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
@@ -65,10 +76,13 @@ fun QuizScreen(
                 }
                 is QuizScreenState.Question -> QuestionContent(
                     state = s,
+                    subjectName = subjectName,
+                    isBookmarked = isBookmarked,
                     onClose = onClose,
                     onSelect = viewModel::selectOption,
                     onCheck = viewModel::onCheck,
                     onContinue = viewModel::onContinue,
+                    onToggleBookmark = viewModel::toggleBookmark,
                 )
                 is QuizScreenState.Complete -> SubjectCompleteContent(
                     state = s,
@@ -81,15 +95,37 @@ fun QuizScreen(
     }
 }
 
+private fun formatQuestion(question: ContentQuestion, subjectName: String, includeFooter: Boolean): String {
+    val labels = listOf("A", "B", "C", "D")
+    val optionLines = question.options.mapIndexed { index, option -> "${labels[index]}) $option" }
+    val correctLabel = labels.getOrNull(question.correctIndex)
+    val lines = buildList {
+        add("${subjectName}: ${question.text}")
+        addAll(optionLines)
+        if (correctLabel != null) add("Correct answer: $correctLabel) ${question.options[question.correctIndex]}")
+        if (includeFooter) {
+            add("")
+            add("Shared from the Computer Science MCQS app")
+        }
+    }
+    return lines.joinToString("\n")
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun QuestionContent(
     state: QuizScreenState.Question,
+    subjectName: String,
+    isBookmarked: Boolean,
     onClose: () -> Unit,
     onSelect: (Int) -> Unit,
     onCheck: () -> Unit,
     onContinue: () -> Unit,
+    onToggleBookmark: () -> Unit,
 ) {
+    val context = LocalContext.current
+    val clipboardManager = LocalClipboardManager.current
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
@@ -126,12 +162,47 @@ private fun QuestionContent(
                     )
                     SessionXpPill(xp = state.sessionCorrect * ProgressRepository.XP_PER_CORRECT)
                 }
-                Text(
-                    text = "Question ${state.questionNumber} of ${state.totalCount}",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 16.dp, bottom = 4.dp),
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp),
+                ) {
+                    Text(
+                        text = "Question ${state.questionNumber} of ${state.totalCount}",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f),
+                    )
+                    IconButton(onClick = onToggleBookmark) {
+                        Icon(
+                            imageVector = if (isBookmarked) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,
+                            contentDescription = if (isBookmarked) "Remove bookmark" else "Bookmark this question",
+                            tint = if (isBookmarked) DuoGold else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    IconButton(onClick = {
+                        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_TEXT, formatQuestion(state.question, subjectName, includeFooter = true))
+                        }
+                        context.startActivity(Intent.createChooser(shareIntent, "Share question via"))
+                    }) {
+                        Icon(
+                            Icons.Filled.Share,
+                            contentDescription = "Share this question",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    IconButton(onClick = {
+                        clipboardManager.setText(AnnotatedString(formatQuestion(state.question, subjectName, includeFooter = false)))
+                        Toast.makeText(context, "Question copied to clipboard", Toast.LENGTH_SHORT).show()
+                    }) {
+                        Icon(
+                            Icons.Filled.ContentCopy,
+                            contentDescription = "Copy this question",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
             }
         },
         bottomBar = {
