@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mcqsapp.quiz.data.content.Question as ContentQuestion
 import com.mcqsapp.quiz.data.content.QuestionRepository
+import com.mcqsapp.quiz.data.progress.AggregateRepository
 import com.mcqsapp.quiz.data.progress.ProgressRepository
 import com.mcqsapp.quiz.sound.SoundPlayer
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -48,6 +49,7 @@ class QuizViewModel(
     private val scope: TopicScope?,
     private val questionRepository: QuestionRepository,
     private val progressRepository: ProgressRepository,
+    private val aggregateRepository: AggregateRepository,
     private val soundPlayer: SoundPlayer,
 ) : ViewModel() {
 
@@ -136,6 +138,7 @@ class QuizViewModel(
 
         viewModelScope.launch {
             progressRepository.recordAnswer(slug, current.question.id, isCorrect)
+            aggregateRepository.refreshSubject(slug)
         }
 
         _state.value = current.copy(
@@ -171,6 +174,7 @@ class QuizViewModel(
             } else {
                 progressRepository.resetSubject(slug)
             }
+            aggregateRepository.refreshSubject(slug)
             sessionCorrect = 0
             sessionAttempts = 0
             combo = 0
