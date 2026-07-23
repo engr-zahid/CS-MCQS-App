@@ -21,6 +21,18 @@ class QuestionRepository(private val context: Context) {
             )
         }
 
+    suspend fun getQuestionsByIds(slug: String, ids: List<Int>): List<Question> =
+        withContext(Dispatchers.IO) {
+            if (ids.isEmpty()) return@withContext emptyList()
+            val placeholders = ids.joinToString(",") { "?" }
+            readQuestions(
+                slug,
+                "SELECT id, question, option_a, option_b, option_c, option_d, correct_index, explanation " +
+                    "FROM questions WHERE id IN ($placeholders) ORDER BY id",
+                ids.map { it.toString() }.toTypedArray(),
+            )
+        }
+
     suspend fun hasTopics(slug: String): Boolean =
         withContext(Dispatchers.IO) {
             val db = ContentDatabaseProvider.getDatabase(context, slug)

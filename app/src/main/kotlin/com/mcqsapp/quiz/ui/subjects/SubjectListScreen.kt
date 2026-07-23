@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Menu
@@ -81,6 +82,7 @@ fun SubjectListScreen(
     viewModel: SubjectListViewModel,
     onSubjectClick: (Subject) -> Unit,
     onResumeClick: (slug: String, startId: Int, endId: Int) -> Unit,
+    onBookmarksClick: () -> Unit,
 ) {
     val stats by viewModel.userStats.collectAsStateWithLifecycle()
     val masteredCounts by viewModel.masteredCounts.collectAsStateWithLifecycle()
@@ -107,6 +109,10 @@ fun SubjectListScreen(
                         }
                         context.startActivity(Intent.createChooser(shareIntent, "Share app via"))
                         coroutineScope.launch { drawerState.close() }
+                    },
+                    onBookmarks = {
+                        coroutineScope.launch { drawerState.close() }
+                        onBookmarksClick()
                     },
                     onCredits = {
                         showCredits = true
@@ -414,6 +420,7 @@ private fun subjectSubtitle(subject: Subject, masteredCount: Int, topicStats: Su
 @Composable
 private fun AppDrawerContent(
     onShareApp: () -> Unit,
+    onBookmarks: () -> Unit,
     onCredits: () -> Unit,
     onResetProgress: () -> Unit,
 ) {
@@ -438,6 +445,13 @@ private fun AppDrawerContent(
             icon = { Icon(Icons.Filled.Share, contentDescription = null) },
             selected = false,
             onClick = onShareApp,
+            modifier = Modifier.padding(horizontal = 12.dp),
+        )
+        NavigationDrawerItem(
+            label = { Text("Bookmarks") },
+            icon = { Icon(Icons.Filled.Bookmark, contentDescription = null) },
+            selected = false,
+            onClick = onBookmarks,
             modifier = Modifier.padding(horizontal = 12.dp),
         )
         NavigationDrawerItem(

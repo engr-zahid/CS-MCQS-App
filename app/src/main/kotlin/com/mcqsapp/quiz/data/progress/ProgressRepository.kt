@@ -24,6 +24,26 @@ class ProgressRepository(context: Context) {
     private val db = ProgressDatabase.get(context)
     private val questionDao = db.questionProgressDao()
     private val statsDao = db.userStatsDao()
+    private val bookmarkDao = db.bookmarkDao()
+
+    fun observeIsBookmarked(slug: String, questionId: Int): Flow<Boolean> =
+        bookmarkDao.observeIsBookmarked(slug, questionId)
+
+    /** subjectSlug -> number of bookmarks, for the top-level bookmarks screen. No content database touched. */
+    fun observeBookmarkCountsBySubject(): Flow<Map<String, Int>> =
+        bookmarkDao.observeCountsBySubject().map { rows -> rows.associate { it.subjectSlug to it.count } }
+
+    fun observeBookmarksForSubject(slug: String): Flow<List<BookmarkEntity>> = bookmarkDao.observeForSubject(slug)
+
+    suspend fun getBookmarkedIds(slug: String): Set<Int> = bookmarkDao.getQuestionIdsForSubject(slug).toSet()
+
+    suspend fun setBookmarked(slug: String, questionId: Int, bookmarked: Boolean) {
+        if (bookmarked) {
+            bookmarkDao.insert(BookmarkEntity(slug, questionId, System.currentTimeMillis()))
+        } else {
+            bookmarkDao.delete(slug, questionId)
+        }
+    }
 
     suspend fun getSubjectProgress(slug: String): List<QuestionProgressEntity> =
         questionDao.getForSubject(slug)
