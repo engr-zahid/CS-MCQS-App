@@ -33,7 +33,9 @@ fun MCQSApp(container: AppContainer) {
         composable(Routes.SUBJECTS) {
             val viewModel: SubjectListViewModel = viewModel(
                 factory = viewModelFactory {
-                    initializer { SubjectListViewModel(context, container.progressRepository) }
+                    initializer {
+                        SubjectListViewModel(context, container.questionRepository, container.progressRepository)
+                    }
                 },
             )
             SubjectListScreen(
@@ -47,6 +49,9 @@ fun MCQSApp(container: AppContainer) {
                             navController.navigate(Routes.quiz(subject.slug))
                         }
                     }
+                },
+                onResumeClick = { slug, startId, endId ->
+                    navController.navigate(Routes.quiz(slug, startId, endId))
                 },
             )
         }

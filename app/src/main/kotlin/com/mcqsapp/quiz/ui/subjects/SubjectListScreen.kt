@@ -3,33 +3,33 @@ package com.mcqsapp.quiz.ui.subjects
 import android.content.Intent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -39,9 +39,9 @@ import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -49,34 +49,44 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mcqsapp.quiz.R
 import com.mcqsapp.quiz.data.content.Subject
-import com.mcqsapp.quiz.ui.components.StreakChip
-import com.mcqsapp.quiz.ui.components.XpChip
+import com.mcqsapp.quiz.data.content.SubjectTopicStats
+import com.mcqsapp.quiz.data.progress.GlobalStats
+import com.mcqsapp.quiz.ui.theme.DuoGold
 import com.mcqsapp.quiz.ui.theme.DuoGreen
+import com.mcqsapp.quiz.ui.theme.DuoRed
+import com.mcqsapp.quiz.ui.theme.MCQSNightTheme
+import java.text.NumberFormat
 import kotlinx.coroutines.launch
 
 private const val SHARE_TEXT = "I'm practicing Computer Science MCQs with the \"Computer Science MCQS\" " +
     "app — thousands of questions across 27 subjects, organized by topic. Give it a try!"
 
-@OptIn(ExperimentalMaterial3Api::class)
+private val numberFormat = NumberFormat.getIntegerInstance()
+
 @Composable
 fun SubjectListScreen(
     viewModel: SubjectListViewModel,
     onSubjectClick: (Subject) -> Unit,
+    onResumeClick: (slug: String, startId: Int, endId: Int) -> Unit,
 ) {
     val stats by viewModel.userStats.collectAsStateWithLifecycle()
     val masteredCounts by viewModel.masteredCounts.collectAsStateWithLifecycle()
-    val totalMastered = masteredCounts.values.sum()
-    val totalQuestions = viewModel.subjects.sumOf { it.questionCount }
+    val topicStats by viewModel.topicStats.collectAsStateWithLifecycle()
+    val globalStats by viewModel.globalStats.collectAsStateWithLifecycle()
+    val resumeInfo by viewModel.resumeInfo.collectAsStateWithLifecycle()
 
     val context = LocalContext.current
     val drawerState = rememberDrawerState(DrawerValue.Closed)
@@ -84,90 +94,314 @@ fun SubjectListScreen(
     var showCredits by remember { mutableStateOf(false) }
     var showResetConfirm by remember { mutableStateOf(false) }
 
-    ModalNavigationDrawer(
-        drawerState = drawerState,
-        drawerContent = {
-            AppDrawerContent(
-                onShareApp = {
-                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                        type = "text/plain"
-                        putExtra(Intent.EXTRA_TEXT, SHARE_TEXT)
-                    }
-                    context.startActivity(Intent.createChooser(shareIntent, "Share app via"))
-                    coroutineScope.launch { drawerState.close() }
-                },
-                onCredits = {
-                    showCredits = true
-                    coroutineScope.launch { drawerState.close() }
-                },
-                onResetProgress = {
-                    showResetConfirm = true
-                    coroutineScope.launch { drawerState.close() }
-                },
-            )
-        },
-    ) {
-        Scaffold(
-            topBar = {
-                TopAppBar(
-                    title = { Text("Computer Science MCQS", style = MaterialTheme.typography.headlineMedium) },
-                    navigationIcon = {
-                        IconButton(onClick = { coroutineScope.launch { drawerState.open() } }) {
-                            Icon(Icons.Filled.Menu, contentDescription = "Menu")
+    MCQSNightTheme {
+        ModalNavigationDrawer(
+            drawerState = drawerState,
+            drawerContent = {
+                AppDrawerContent(
+                    onShareApp = {
+                        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_TEXT, SHARE_TEXT)
                         }
+                        context.startActivity(Intent.createChooser(shareIntent, "Share app via"))
+                        coroutineScope.launch { drawerState.close() }
                     },
-                    actions = {
-                        StreakChip(stats.currentStreak)
-                        Row(modifier = Modifier.padding(start = 8.dp, end = 8.dp)) {
-                            XpChip(stats.totalXp)
-                        }
+                    onCredits = {
+                        showCredits = true
+                        coroutineScope.launch { drawerState.close() }
+                    },
+                    onResetProgress = {
+                        showResetConfirm = true
+                        coroutineScope.launch { drawerState.close() }
                     },
                 )
             },
-        ) { padding ->
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(2),
-                contentPadding = PaddingValues(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier
-                    .padding(padding)
-                    .fillMaxSize(),
-            ) {
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    OverallProgressCard(mastered = totalMastered, total = totalQuestions)
-                }
-                items(viewModel.subjects, key = { it.slug }) { subject ->
-                    SubjectCard(
-                        subject = subject,
-                        masteredCount = masteredCounts[subject.slug] ?: 0,
-                        onClick = { onSubjectClick(subject) },
+        ) {
+            Scaffold(
+                containerColor = MaterialTheme.colorScheme.background,
+                topBar = {
+                    HomeTopBar(
+                        streak = stats.currentStreak,
+                        xp = stats.totalXp,
+                        onMenuClick = { coroutineScope.launch { drawerState.open() } },
                     )
+                },
+            ) { padding ->
+                LazyColumn(
+                    contentPadding = PaddingValues(vertical = 4.dp),
+                    modifier = Modifier
+                        .padding(padding)
+                        .fillMaxSize(),
+                ) {
+                    if (resumeInfo != null) {
+                        item {
+                            ResumeCard(
+                                resumeInfo = resumeInfo!!,
+                                onClick = { onResumeClick(resumeInfo!!.subjectSlug, resumeInfo!!.startId, resumeInfo!!.endId) },
+                            )
+                        }
+                    }
+                    item {
+                        StatsStrip(globalStats = globalStats)
+                    }
+                    items(viewModel.subjects, key = { it.slug }) { subject ->
+                        SubjectRow(
+                            subject = subject,
+                            masteredCount = masteredCounts[subject.slug] ?: 0,
+                            topicStats = topicStats[subject.slug],
+                            onClick = { onSubjectClick(subject) },
+                        )
+                        HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
+                    }
                 }
             }
         }
+
+        if (showCredits) {
+            CreditsDialog(onDismiss = { showCredits = false })
+        }
+        if (showResetConfirm) {
+            AlertDialog(
+                onDismissRequest = { showResetConfirm = false },
+                title = { Text("Reset all progress?") },
+                text = { Text("This clears your mastery, XP, and streak across every subject. This can't be undone.") },
+                confirmButton = {
+                    TextButton(onClick = {
+                        viewModel.resetAllProgress()
+                        showResetConfirm = false
+                    }) {
+                        Text("Reset")
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showResetConfirm = false }) { Text("Cancel") }
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun HomeTopBar(streak: Int, xp: Int, onMenuClick: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .statusBarsPadding()
+            .height(56.dp)
+            .padding(horizontal = 4.dp),
+    ) {
+        IconButton(onClick = onMenuClick) {
+            Icon(Icons.Filled.Menu, contentDescription = "Menu", tint = MaterialTheme.colorScheme.onBackground)
+        }
+        Text(
+            text = "Computer Science",
+            style = MaterialTheme.typography.titleLarge,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.weight(1f),
+        )
+        StatPill(icon = Icons.Filled.LocalFireDepartment, value = streak, tint = DuoRed)
+        Spacer(Modifier.width(8.dp))
+        StatPill(icon = Icons.Filled.Star, value = xp, tint = DuoGold)
+        Spacer(Modifier.width(8.dp))
+    }
+}
+
+@Composable
+private fun StatPill(icon: androidx.compose.ui.graphics.vector.ImageVector, value: Int, tint: Color) {
+    Surface(shape = RoundedCornerShape(20.dp), color = tint.copy(alpha = 0.16f)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+        ) {
+            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
+            Text(
+                text = " $value",
+                style = MaterialTheme.typography.labelLarge,
+                color = tint,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ResumeCard(resumeInfo: ResumeInfo, onClick: () -> Unit) {
+    val subtitle = if (resumeInfo.topicName != null) {
+        "${resumeInfo.subjectName} · ${resumeInfo.topicName}"
+    } else {
+        resumeInfo.subjectName
     }
 
-    if (showCredits) {
-        CreditsDialog(onDismiss = { showCredits = false })
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(12.dp),
+        color = Color(0xFF0C447C),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .height(64.dp),
+    ) {
+        Column(
+            verticalArrangement = Arrangement.Center,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 16.dp),
+        ) {
+            Text(
+                text = "Pick up where you left off",
+                fontSize = 12.sp,
+                color = Color(0xFFB5D4F4),
+            )
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = subtitle,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = Color(0xFFE6F1FB),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    text = "Continue →",
+                    fontSize = 13.sp,
+                    color = Color(0xFFB5D4F4),
+                )
+            }
+        }
     }
-    if (showResetConfirm) {
-        AlertDialog(
-            onDismissRequest = { showResetConfirm = false },
-            title = { Text("Reset all progress?") },
-            text = { Text("This clears your mastery, XP, and streak across every subject. This can't be undone.") },
-            confirmButton = {
-                TextButton(onClick = {
-                    viewModel.resetAllProgress()
-                    showResetConfirm = false
-                }) {
-                    Text("Reset")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showResetConfirm = false }) { Text("Cancel") }
-            },
+}
+
+@Composable
+private fun StatsStrip(globalStats: GlobalStats) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+    ) {
+        StatCard(label = "Today", value = numberFormat.format(globalStats.questionsToday), modifier = Modifier.weight(1f))
+        StatCard(label = "Mastered", value = numberFormat.format(globalStats.totalMastered), modifier = Modifier.weight(1f))
+        StatCard(
+            label = "Accuracy",
+            value = "${globalStats.accuracyPercent}%",
+            valueColor = if (globalStats.accuracyPercent >= 70) Color(0xFF5DCAA5) else null,
+            modifier = Modifier.weight(1f),
         )
+    }
+}
+
+@Composable
+private fun StatCard(label: String, value: String, modifier: Modifier = Modifier, valueColor: Color? = null) {
+    Surface(
+        shape = RoundedCornerShape(10.dp),
+        color = Color(0xFF1C1C22),
+        modifier = modifier,
+    ) {
+        Column(modifier = Modifier.padding(9.dp)) {
+            Text(text = label, fontSize = 11.sp, color = Color(0xFF9A9AA3))
+            Text(
+                text = value,
+                fontSize = 17.sp,
+                fontWeight = FontWeight.Medium,
+                color = valueColor ?: MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.padding(top = 2.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun SubjectRow(
+    subject: Subject,
+    masteredCount: Int,
+    topicStats: SubjectTopicStats?,
+    onClick: () -> Unit,
+) {
+    val palette = remember(subject.slug, subject.colorHex) { subjectPalette(subject.slug, subject.colorHex) }
+    val icon = remember(subject.slug) { subjectIcon(subject.slug) }
+
+    val progress = topicStats?.topicWeightedFraction
+        ?: if (subject.questionCount > 0) masteredCount / subject.questionCount.toFloat() else 0f
+    val hasProgress = progress > 0f
+
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(72.dp)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .background(palette.tint, RoundedCornerShape(10.dp)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, contentDescription = null, tint = palette.accent, modifier = Modifier.size(20.dp))
+        }
+
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(horizontal = 12.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = subject.displayName,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    text = "${(progress * 100).toInt()}%",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = if (hasProgress) palette.accent else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            LinearProgressIndicator(
+                progress = { progress },
+                color = palette.accent,
+                trackColor = Color(0xFF2A2A30),
+                strokeCap = StrokeCap.Round,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(4.dp)
+                    .padding(top = 6.dp),
+            )
+            Text(
+                text = subjectSubtitle(subject, masteredCount, topicStats),
+                style = MaterialTheme.typography.bodySmall,
+                fontSize = 11.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
+
+        Icon(
+            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+private fun subjectSubtitle(subject: Subject, masteredCount: Int, topicStats: SubjectTopicStats?): String {
+    val questionsPart = "${numberFormat.format(masteredCount)} / ${numberFormat.format(subject.questionCount)} questions"
+    return if (topicStats != null) {
+        "${topicStats.completedTopics} of ${topicStats.totalTopics} topics · $questionsPart"
+    } else {
+        questionsPart
     }
 }
 
@@ -179,7 +413,7 @@ private fun AppDrawerContent(
 ) {
     ModalDrawerSheet {
         Column(modifier = Modifier.padding(24.dp)) {
-            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Image(
                     painter = painterResource(R.drawable.ic_launcher),
                     contentDescription = null,
@@ -234,103 +468,4 @@ private fun CreditsDialog(onDismiss: () -> Unit) {
             TextButton(onClick = onDismiss) { Text("Close") }
         },
     )
-}
-
-@Composable
-private fun OverallProgressCard(mastered: Int, total: Int) {
-    val progress = if (total > 0) mastered / total.toFloat() else 0f
-
-    Card(
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = DuoGreen.copy(alpha = 0.14f)),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                horizontalArrangement = Arrangement.SpaceBetween,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(
-                    text = "Overall Progress",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = "${(progress * 100).toInt()}%",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = DuoGreen,
-                )
-            }
-            LinearProgressIndicator(
-                progress = { progress },
-                color = DuoGreen,
-                trackColor = DuoGreen.copy(alpha = 0.15f),
-                strokeCap = androidx.compose.ui.graphics.StrokeCap.Round,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(10.dp)
-                    .padding(top = 8.dp),
-            )
-            Text(
-                text = "$mastered of $total questions mastered across all subjects",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                modifier = Modifier.padding(top = 6.dp),
-            )
-        }
-    }
-}
-
-@Composable
-private fun SubjectCard(subject: Subject, masteredCount: Int, onClick: () -> Unit) {
-    val tint = runCatching { Color(android.graphics.Color.parseColor(subject.colorHex)) }
-        .getOrDefault(MaterialTheme.colorScheme.primary)
-    val progress = if (subject.questionCount > 0) masteredCount / subject.questionCount.toFloat() else 0f
-
-    Card(
-        onClick = onClick,
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = tint.copy(alpha = 0.12f)),
-        modifier = Modifier
-            .fillMaxWidth()
-            .aspectRatio(1f),
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(14.dp),
-            verticalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Row(
-                modifier = Modifier
-                    .background(tint.copy(alpha = 0.9f), RoundedCornerShape(12.dp))
-                    .padding(10.dp),
-            ) {
-                Text(text = subject.emoji, fontSize = 22.sp)
-            }
-            Column {
-                Text(
-                    text = subject.displayName,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 2,
-                )
-                Text(
-                    text = "$masteredCount / ${subject.questionCount} mastered",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                )
-                LinearProgressIndicator(
-                    progress = { progress },
-                    color = tint,
-                    trackColor = tint.copy(alpha = 0.15f),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(6.dp)
-                        .padding(top = 4.dp),
-                )
-            }
-        }
-    }
 }

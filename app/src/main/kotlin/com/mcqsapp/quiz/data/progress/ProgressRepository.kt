@@ -2,6 +2,7 @@ package com.mcqsapp.quiz.data.progress
 
 import android.content.Context
 import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -9,6 +10,12 @@ data class AnswerResult(
     val isCorrect: Boolean,
     val xpEarned: Int,
     val newStreak: Int,
+)
+
+data class GlobalStats(
+    val questionsToday: Int,
+    val totalMastered: Int,
+    val accuracyPercent: Int,
 )
 
 class ProgressRepository(context: Context) {
@@ -45,6 +52,21 @@ class ProgressRepository(context: Context) {
     suspend fun resetRange(slug: String, startId: Int, endId: Int) {
         questionDao.resetRange(slug, startId, endId)
     }
+
+    fun observeLastAttempt(): Flow<QuestionProgressEntity?> = questionDao.observeLastAttempt()
+
+    /** Today/mastered/accuracy are all derived from existing per-question attempt fields - no new storage. */
+    fun observeGlobalStats(): Flow<GlobalStats> =
+        questionDao.observeAll().map { rows ->
+            val startOfDayMs = LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+            val endOfDayMs = LocalDate.now().plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+            val questionsToday = rows.count { it.lastAttemptAtEpochMs in startOfDayMs until endOfDayMs }
+            val totalMastered = rows.count { it.isMastered }
+            val totalAttempts = rows.sumOf { it.attempts }
+            val totalCorrect = rows.sumOf { it.correctAttempts }
+            val accuracyPercent = if (totalAttempts > 0) totalCorrect * 100 / totalAttempts else 0
+            GlobalStats(questionsToday, totalMastered, accuracyPercent)
+        }
 
     suspend fun resetAllProgress() {
         questionDao.resetAll()

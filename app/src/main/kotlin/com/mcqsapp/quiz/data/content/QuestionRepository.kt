@@ -52,6 +52,28 @@ class QuestionRepository(private val context: Context) {
             result
         }
 
+    /** Null if the subject has no `topics` table. [masteredQuestionIds] is that subject's set of mastered ids. */
+    suspend fun computeSubjectTopicStats(slug: String, masteredQuestionIds: Set<Int>): SubjectTopicStats? =
+        withContext(Dispatchers.IO) {
+            if (!hasTopics(slug)) return@withContext null
+            val topics = getTopics(slug)
+            if (topics.isEmpty()) return@withContext null
+
+            var completed = 0
+            var weightedSum = 0f
+            for (topic in topics) {
+                if (topic.questionCount <= 0) continue
+                val masteredInTopic = masteredQuestionIds.count { it in topic.startId..topic.endId }
+                if (masteredInTopic >= topic.questionCount) completed++
+                weightedSum += (masteredInTopic.toFloat() / topic.questionCount).coerceAtMost(1f)
+            }
+            SubjectTopicStats(
+                totalTopics = topics.size,
+                completedTopics = completed,
+                topicWeightedFraction = weightedSum / topics.size,
+            )
+        }
+
     private fun readQuestions(slug: String, sql: String, args: Array<String>?): List<Question> {
         val db = ContentDatabaseProvider.getDatabase(context, slug)
         val cursor = db.rawQuery(sql, args)
