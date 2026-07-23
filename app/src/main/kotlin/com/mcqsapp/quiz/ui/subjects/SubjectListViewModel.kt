@@ -63,10 +63,7 @@ class SubjectListViewModel(
         viewModelScope.launch {
             val results = subjects.map { subject ->
                 async {
-                    val mastered = progressRepository.getSubjectProgress(subject.slug)
-                        .filter { it.isMastered }
-                        .map { it.questionId }
-                        .toSet()
+                    val mastered = progressRepository.getMasteredIds(subject.slug)
                     subject.slug to questionRepository.computeSubjectTopicStats(subject.slug, mastered)
                 }
             }.awaitAll()

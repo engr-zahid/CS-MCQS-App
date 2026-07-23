@@ -9,9 +9,6 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface QuestionProgressDao {
     @Query("SELECT * FROM question_progress WHERE subjectSlug = :slug")
-    fun observeForSubject(slug: String): Flow<List<QuestionProgressEntity>>
-
-    @Query("SELECT * FROM question_progress WHERE subjectSlug = :slug")
     suspend fun getForSubject(slug: String): List<QuestionProgressEntity>
 
     @Query("SELECT * FROM question_progress WHERE subjectSlug = :slug AND questionId = :questionId")
@@ -22,6 +19,12 @@ interface QuestionProgressDao {
 
     @Query("SELECT subjectSlug, COUNT(*) as masteredCount FROM question_progress WHERE isMastered = 1 GROUP BY subjectSlug")
     fun observeMasteredCounts(): Flow<List<SubjectMasteredCount>>
+
+    @Query("SELECT questionId FROM question_progress WHERE subjectSlug = :slug AND isMastered = 1")
+    fun observeMasteredIds(slug: String): Flow<List<Int>>
+
+    @Query("SELECT questionId FROM question_progress WHERE subjectSlug = :slug AND isMastered = 1")
+    suspend fun getMasteredIds(slug: String): List<Int>
 
     @Query("DELETE FROM question_progress WHERE subjectSlug = :slug")
     suspend fun resetSubject(slug: String)
@@ -35,8 +38,15 @@ interface QuestionProgressDao {
     @Query("SELECT * FROM question_progress ORDER BY lastAttemptAtEpochMs DESC LIMIT 1")
     fun observeLastAttempt(): Flow<QuestionProgressEntity?>
 
-    @Query("SELECT * FROM question_progress")
-    fun observeAll(): Flow<List<QuestionProgressEntity>>
+    @Query(
+        "SELECT " +
+            "COUNT(CASE WHEN lastAttemptAtEpochMs >= :startOfDayMs AND lastAttemptAtEpochMs < :endOfDayMs THEN 1 END) AS questionsToday, " +
+            "COUNT(CASE WHEN isMastered = 1 THEN 1 END) AS totalMastered, " +
+            "COALESCE(SUM(attempts), 0) AS totalAttempts, " +
+            "COALESCE(SUM(correctAttempts), 0) AS totalCorrect " +
+            "FROM question_progress",
+    )
+    fun observeGlobalStatsRow(startOfDayMs: Long, endOfDayMs: Long): Flow<GlobalStatsRow>
 }
 
 @Dao
