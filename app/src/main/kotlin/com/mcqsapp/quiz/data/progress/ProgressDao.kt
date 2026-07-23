@@ -31,6 +31,12 @@ interface QuestionProgressDao {
 
     @Query("DELETE FROM question_progress")
     suspend fun resetAll()
+
+    @Query("SELECT * FROM question_progress ORDER BY lastAttemptAtEpochMs DESC LIMIT 1")
+    fun observeLastAttempt(): Flow<QuestionProgressEntity?>
+
+    @Query("SELECT * FROM question_progress")
+    fun observeAll(): Flow<List<QuestionProgressEntity>>
 }
 
 @Dao
