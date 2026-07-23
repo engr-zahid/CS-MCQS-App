@@ -1,0 +1,39 @@
+package com.mcqsapp.quiz
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import com.mcqsapp.quiz.ui.MCQSApp
+import com.mcqsapp.quiz.ui.splash.SplashScreen
+import com.mcqsapp.quiz.ui.theme.MCQSAppTheme
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+
+        val container = (application as MCQSApplication).container
+
+        setContent {
+            var showSplash by remember { mutableStateOf(true) }
+
+            if (showSplash) {
+                SplashScreen(onFinished = { showSplash = false })
+            } else {
+                MCQSAppTheme {
+                    Surface(modifier = Modifier.fillMaxSize()) {
+                        MCQSApp(container)
+                    }
+                }
+            }
+        }
+    }
+}

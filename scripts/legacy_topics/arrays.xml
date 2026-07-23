@@ -1,0 +1,811 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <array name="com_google_android_gms_fonts_certs">
+        <item>@array/com_google_android_gms_fonts_certs_dev</item>
+        <item>@array/com_google_android_gms_fonts_certs_prod</item>
+    </array>
+    <array name="preloaded_fonts">
+        <item>@font/muli</item>
+        <item>@font/muli_bold</item>
+        <item>@font/muli_extralight</item>
+        <item>@font/muli_semibold</item>
+    </array>
+    <array name="topics_MS_Office">
+        <item>Computer Fundamentals</item>
+        <item>MS Access</item>
+        <item>MS Excel</item>
+        <item>MS PowerPoint</item>
+        <item>MS Word</item>
+        <item>MS Office</item>
+    </array>
+    <array name="topics_OSArchitecture">
+        <item>Operating System (OS)</item>
+        <item>Operating System Architecture</item>
+        <item>Embedded Real Time Operating System</item>
+    </array>
+    <array name="topics_ai">
+        <item>History of AI</item>
+        <item>LinguisticsÂ &amp; AI Agents</item>
+        <item>Facts</item>
+        <item>Human-machine interaction</item>
+        <item>Intelligent Agents</item>
+        <item>Problem Solving</item>
+        <item>Uninformed Search StrategyÂ </item>
+        <item>Informed Search Strategy</item>
+        <item>Local Search &amp; Constraints Satisfaction</item>
+        <item>Adversarial Search</item>
+        <item>Logical Agents</item>
+        <item>Forward &amp; Backward Chaining</item>
+        <item>Knowledge and Reasoning</item>
+        <item>Rule Based System</item>
+        <item>Semantic Net</item>
+        <item>Planning and Acting in the Real World</item>
+        <item>Uncertain Knowledge and Reasoning</item>
+        <item>Bayesian Networks &amp; Fuzzy Logic</item>
+        <item>Hidden Markov Model, Expert Systems</item>
+        <item>Learning</item>
+        <item>Neural Networks</item>
+        <item>Decision Trees</item>
+        <item>Inductive Logic Programming</item>
+        <item>Communication, Perception</item>
+        <item>Speech Recognition, Image Perception</item>
+        <item>Robotics</item>
+        <item>Natural Language Processing - NLP</item>
+        <item>LISP Programming</item>
+        <item>AI Algorithms &amp; Statistics</item>
+    </array>
+    <array name="topics_automata">
+        <item>Finite Automata</item>
+        <item>Regular Expressions</item>
+        <item>Regular Language &amp; Expression</item>
+        <item>Lexical Analysis</item>
+        <item>Properties of Regular Languages</item>
+        <item>Context Free Grammars &amp; Languages</item>
+        <item>Push Down Automata</item>
+        <item>Properties of Context Free Languages</item>
+        <item>Turing Machines</item>
+    </array>
+    <array name="topics_cloudcomputing">
+        <item>Cloud Computing Basics</item>
+        <item>Value Proposition of Cloud</item>
+        <item>Cloud Architecture, Services and Applications Basics</item>
+        <item>Abstraction and Virtualization Layer and Capacity Planning</item>
+        <item>PaaS - Platform as a Service and Google Web Services</item>
+        <item>AWS - Amazon Web Services and Microsoft Cloud Services</item>
+        <item>Cloud Management and Security</item>
+        <item>Service Oriented Architecture</item>
+        <item>Moving Applications to the Cloud</item>
+        <item>Cloud-Based Storage</item>
+        <item>Productivity Software and Webmail Services</item>
+        <item>Cloud Communication, Media and Streaming</item>
+        <item>Mobile Cloud and Mobile Web Services</item>
+    </array>
+    <array name="topics_coa">
+        <item>Basic Structures of Computers</item>
+        <item>Machine Instructions and Programs</item>
+        <item>InterruptsÂ </item>
+        <item>Direct Memory Access</item>
+        <item>Synchronous &amp; Asynchronous BUS</item>
+        <item>Interface Circuits</item>
+        <item>Parallel &amp; Serial Port</item>
+        <item>PCI BUS</item>
+        <item>SCSI BUS</item>
+        <item>USB</item>
+        <item>Static Memories</item>
+        <item>Asynchronous &amp; Synchronous DRAM</item>
+        <item>Large Memories</item>
+        <item>RamBus &amp; Read-Only Memory</item>
+        <item>Single BUS Organisation</item>
+        <item>Hierarchy of Memory, Caches</item>
+        <item>Mapping Functions</item>
+        <item>Cache Miss and Hit</item>
+        <item>Multiple BUS Organistaion</item>
+        <item>Hardwired Control</item>
+        <item>Microprogrammed Control</item>
+        <item>Replacement Algorithms</item>
+        <item>Performance of Caches</item>
+        <item>Virtual Memory</item>
+        <item>Secondary Storage</item>
+        <item>Fast Adders &amp; Multiplication</item>
+        <item>Representation of Floating Number</item>
+        <item>Superscalar, CISC and RISC Processors</item>
+        <item>Pipelining</item>
+        <item>Address Translation-1Â </item>
+        <item>Motorola 680X0 Processor architecture</item>
+        <item>ARM architecture</item>
+        <item>Intel IA-32 Pentium Architecture</item>
+        <item>Miscellaneous MCQs Set-01</item>
+        <item>Miscellaneous MCQs Set-02</item>
+    </array>
+    <array name="topics_comp_basics">
+        <item>Operating Systems Set-01</item>
+        <item>Operating Systems Set-02</item>
+        <item>Operating Systems Set-03</item>
+        <item>MS Word Set-01</item>
+        <item>MS Word Set-02</item>
+        <item>MS Excel Set-01</item>
+        <item>MS Excel Set-02</item>
+        <item>MS Power Point Set-01</item>
+        <item>MS Power Point Set-02</item>
+        <item>Number System</item>
+        <item>Computer Codes</item>
+        <item>Computer Arithmetic</item>
+        <item>Boolean Algebra and Logic Circuits</item>
+        <item>Processor &amp; Memory</item>
+        <item>Secondary Storage Devices</item>
+        <item>Input-Output Devices</item>
+        <item>Computer Software</item>
+        <item>Planning the Computer Program</item>
+        <item>Computer Languages</item>
+        <item>System Implementation and Operation</item>
+        <item>Operating Systems</item>
+        <item>Application Software Packages</item>
+        <item>Computer Networks</item>
+        <item>The Internet</item>
+        <item>Multimedia</item>
+        <item>Computers &amp; Emerging Technologies</item>
+        <item>Information Technology</item>
+        <item>Basic Computer Organisation</item>
+        <item>Computer Fundamentals Miscellaneous MCQs Set-01</item>
+        <item>Computer Fundamentals Miscellaneous MCQs Set-02</item>
+        <item>O Level Computer Basics MCQs</item>
+        <item>College Level MCQs Set-01</item>
+        <item>College Level MCQs Set-02</item>
+        <item>Computer Technology MCQs Set-01</item>
+        <item>Computer Technology MCQs Set-02</item>
+        <item>Computer Basics</item>
+        <item>MS Word Set-03</item>
+        <item>MS Power Point Set-03</item>
+        <item>MS Excel Set-03</item>
+        <item>Internet and Social Media</item>
+        <item>Lecturer Computer Science 2017</item>
+        <item>Lecturer Computer Science 2015</item>
+        <item>Lecturer Computer Science 2011</item>
+        <item>Lecturer Computer Science 2022</item>
+        <item>SS Computer Science 2012</item>
+        <item>Computer Basics MCQs</item>
+    </array>
+    <array name="topics_compfundamentals_pakmcqstest">
+        <item>Operating Systems</item>
+        <item>Programming Languages</item>
+        <item>Computer Hardware</item>
+        <item>Software Development</item>
+        <item>Networking</item>
+        <item>Database Management System</item>
+        <item>Web Development</item>
+        <item>Mobile App Development</item>
+        <item>Computer Security</item>
+        <item>Artificial Intelligence</item>
+        <item>Machine Learning</item>
+        <item>Data Science</item>
+        <item>Cloud Computing</item>
+        <item>Internet of Things (IoT)</item>
+        <item>Computer Architecture</item>
+        <item>Computer Graphics</item>
+        <item>User Interface Design</item>
+        <item>Computer Algorithms</item>
+        <item>Software Testing</item>
+        <item>Cryptography</item>
+        <item>Computer Vision</item>
+        <item>Embedded Systems</item>
+        <item>Robotics</item>
+        <item>Virtual Reality (VR)</item>
+        <item>Augmented Reality (AR)</item>
+        <item>Cybersecurity</item>
+        <item>Human-Computer Interaction</item>
+        <item>Big Data</item>
+        <item>Data Mining</item>
+        <item>Wireless Technologies</item>
+        <item>Computer Ethics</item>
+        <item>Quantum Computing</item>
+        <item>Computer Forensics</item>
+        <item>Multimedia</item>
+        <item>Digital Signal Processing</item>
+        <item>Enterprise Resource Planning</item>
+        <item>Computer Networks</item>
+        <item>Operating System Security</item>
+        <item>IT Project Management</item>
+        <item>Compiler Design</item>
+        <item>Mobile Operating Systems</item>
+        <item>Computer History</item>
+        <item>Parallel Computing</item>
+        <item>Computer Ethics-2</item>
+        <item>Mobile Technologies</item>
+        <item>Natureal Language Processing (NLP)</item>
+        <item>Computer Simulation</item>
+        <item>Computational Biology</item>
+        <item>Bioinformatics</item>
+    </array>
+    <array name="topics_compilerdesign">
+        <item>Compiler Introduction</item>
+        <item>Regular Expression &amp; Relations</item>
+        <item>Finite Automata-01</item>
+        <item>Finite Automata-02</item>
+        <item>Finite Automata-03</item>
+        <item>Syntax Analysis</item>
+        <item>Context Free Grammar</item>
+        <item>Topdown Parsing</item>
+        <item>Bottom Up Parsing</item>
+        <item>LR Parser</item>
+        <item>Syntax Directed Definition &amp; Translations-01</item>
+        <item>Syntax Directed Definition &amp; Translations-02</item>
+        <item>Syntax Directed Definition &amp; Translations-03</item>
+        <item>Symbol Table</item>
+        <item>Storage Management</item>
+        <item>Error Recovery in LR Phase</item>
+    </array>
+    <array name="topics_computerscienceandengineering_mcqsmate">
+        <item>.NET programming</item>
+        <item>Artificial Intelligence and Robotics (AIR)</item>
+        <item>Basics of Database Management System (DBMS)</item>
+        <item>C# Programming</item>
+        <item>C#.NET Programming</item>
+        <item>Cloud Computing</item>
+        <item>Communication Engineering</item>
+        <item>Computer Architecture</item>
+        <item>Computer Architecture and Organization</item>
+        <item>Computer Engineering Soft Computing</item>
+        <item>Computer Fundamentals</item>
+        <item>Computer Networking (CN)</item>
+        <item>Computer Networks</item>
+        <item>CPP Programming</item>
+        <item>Data Analysis</item>
+        <item>Data Communication and Computer Network</item>
+        <item>Data Compression and Data Retrieval</item>
+        <item>Data Mining, Business Intelligence and Data Warehouse</item>
+        <item>Data Structure and Algorithms (DSA)</item>
+        <item>Data Structures (DS)</item>
+        <item>DataBase Management System (DBMS)</item>
+        <item>Design and Analysis of Algorithms</item>
+        <item>Digital Electronics and Logic Design</item>
+        <item>Digital Logic Circuits (DLC)</item>
+        <item>Digital Principles and System Design</item>
+        <item>Discrete Mathematics</item>
+        <item>Discrete Structure (DS)</item>
+        <item>Distributed Computing System (DCS)</item>
+        <item>DotNet Technology</item>
+        <item>Embedded Real Time Operating System</item>
+        <item>Green Computing (GC)</item>
+        <item>High Performance Computing (HPC)</item>
+        <item>Information and Network Security</item>
+        <item>Information Cyber Security (ICS)</item>
+        <item>Information Retrival Techniques</item>
+        <item>Information systems and engineering economics</item>
+        <item>Machine Learning (ML)</item>
+        <item>Microprocessor and Interfacing Technique</item>
+        <item>Microprocessors</item>
+        <item>Multi-core Architectures and Programming</item>
+        <item>Multi-core processors</item>
+        <item>Network Security</item>
+        <item>Neural Networks and Fuzzy Control</item>
+        <item>Object Oriented Programming (OOP)</item>
+        <item>Operating System (OS)</item>
+        <item>Operating System Architecture</item>
+        <item>Principles of Economics and Management</item>
+        <item>Principles of Management</item>
+        <item>Problem Solving and Python Programming</item>
+        <item>Programming for Problem Solving</item>
+        <item>Python Programming</item>
+        <item>Software Design Modeling (SDM)</item>
+        <item>Software Engineering</item>
+        <item>Software Project Management (SPM)</item>
+        <item>Software Testing</item>
+        <item>Software Testing and Quality Assurance (STQA)</item>
+        <item>Theory of Computation</item>
+        <item>Theory of Computation and Compiler Design</item>
+        <item>Ubiquitous Computing System (UCS)</item>
+        <item>Usability Engineering</item>
+    </array>
+    <array name="topics_cplusplus">
+        <item>Basics Concepts of C++</item>
+        <item>Types, Pointers, Arrays</item>
+        <item>References &amp; Structures</item>
+        <item>Functions</item>
+        <item>Namespaces &amp; Exceptions</item>
+        <item>Classes and Operator Overloading</item>
+        <item>Constructors and Destructors</item>
+        <item>Derived Classes, Templates</item>
+        <item>Exception Handling in C++</item>
+        <item>Class Hierarchies, Library &amp; Containers</item>
+        <item>Algorithms, Objects &amp; Iterators</item>
+        <item>Strings, Streams &amp; Numerics</item>
+        <item>C++ Advanced</item>
+    </array>
+    <array name="topics_cybersec">
+        <item>Introduction to Ethical Hacking</item>
+        <item>Cyber Attacks &amp; Security</item>
+        <item>Generic Steps for Security</item>
+        <item>Physical Hacking</item>
+        <item>Security ProtocolsÂ </item>
+        <item>Hacking Terminologies</item>
+        <item>Ports and Its Types</item>
+        <item>Firewalls</item>
+        <item>VPNs, Linux OS Security</item>
+        <item>Buffer Overflow</item>
+        <item>Hacking and Security Skills</item>
+        <item>Cyber Crimes &amp; Security Tools</item>
+        <item>Security Ethics &amp; Breach Scenarios</item>
+        <item>Corporate Cyber Security</item>
+        <item>Network Models for Security</item>
+        <item>Data Leakage and Prevention</item>
+        <item>Information Gathering Techniques</item>
+        <item>Scanning Phase for Security</item>
+        <item>Email Security</item>
+        <item>Password Cracking and Security</item>
+        <item>Windows, Mobiles &amp; Wireless Security</item>
+        <item>Virus, Worms, Trojans and Backdoors, Bonets</item>
+        <item>Digital Privacy, DoS &amp; DDoS</item>
+        <item>Phishing, Sniffing &amp; Session Hijacking</item>
+        <item>Web server attacks &amp; Vulnerabilities</item>
+        <item>Adwares and Spywares</item>
+        <item>Reverse Engineering</item>
+        <item>DNS Hacking and Security</item>
+        <item>Caches and Cookies, Social Networking</item>
+        <item>Spamming</item>
+        <item>Cryptography in Security</item>
+        <item>Cyber Security &amp; Deep Web</item>
+    </array>
+    <array name="topics_db">
+        <item>Introduction to Database</item>
+        <item>Database Environment</item>
+        <item>Entity Relationship Model</item>
+        <item>Queries, Constraints and Triggers</item>
+        <item>Relational Algebra</item>
+        <item>DB Systems Design &amp; Implementation</item>
+        <item>Normalization</item>
+        <item>Programming Techniques</item>
+        <item>File Structures</item>
+        <item>Indexing and Hashing</item>
+        <item>Query Processing Techniques</item>
+        <item>Transactions</item>
+        <item>Concurrency Control</item>
+        <item>Recovery System</item>
+        <item>Data Warehousing &amp; DB Administration</item>
+        <item>Object Oriented Data Modeling</item>
+        <item>Logical &amp; Physical Database Design</item>
+        <item>Introduction to SQL</item>
+        <item>ODBC, OLE DB, ADO, ASP, XML &amp; ADO.NET</item>
+        <item>JDBC, Java Server Pages, MySQL</item>
+    </array>
+    <array name="topics_dld">
+        <item>Digital Concepts</item>
+        <item>Number Systems and Codes</item>
+        <item>Logic Gates</item>
+        <item>Ex-OR and Ex-NOR Gates</item>
+        <item>Boolean Algebra/Simplification</item>
+        <item>Describing Logic Circuits</item>
+        <item>Combinational Logic Circuits</item>
+        <item>Signals and SwitchesÂ </item>
+        <item>Flip-Flops</item>
+        <item>Digital Arithmetic Operations</item>
+        <item>Â Counters</item>
+        <item>Shift RegistersÂ </item>
+        <item>Code Converters and Multiplexers</item>
+        <item>Memory and Storage</item>
+        <item>Programmable Logic Device</item>
+        <item>Interfacing to the Analog World</item>
+        <item>Logic Families/Characteristics</item>
+        <item>Integrated Circuit Technologies</item>
+        <item>Integrated-Circuit Logic Families</item>
+        <item>MSI Logic Circuits</item>
+        <item>Digital System Projects Using HDL</item>
+    </array>
+    <array name="topics_ds">
+        <item>Array &amp; Stack Operations</item>
+        <item>Queue &amp; Linked Lists</item>
+        <item>Stack using Array and Linked List</item>
+        <item>Queue using Array and Linked List</item>
+        <item>Priority Queue &amp; Dequeue</item>
+        <item>Application of Stack</item>
+        <item>Bit, Dynamic &amp; Parallel Array</item>
+        <item>Sparse &amp; Suffix Array</item>
+        <item>Matrix &amp; Sparse Matrix</item>
+        <item>Rotation &amp; Reversal Array Operation</item>
+        <item>Types of Lists</item>
+        <item>Binary Trees using Array &amp; Linked List</item>
+        <item>Binary Tree Operations</item>
+        <item>Binary Search &amp; Balanced Tree</item>
+        <item>Randomized Search, AA &amp; AVL Tree</item>
+        <item>Cartesian, Balanced &amp; Red Black Tree</item>
+        <item>Top Tree, Splay Tree&amp; Treap</item>
+        <item>Threaded Binary Tree, Tango Tree &amp; Rope</item>
+        <item>B-Trees</item>
+        <item>Ternary &amp; L-ary Tree</item>
+        <item>Van Emde Boas Tree</item>
+        <item>Disjoint-Set &amp; Bin Data Structure</item>
+        <item>KD Tree &amp; Expression Tree</item>
+        <item>Heap, Binary Heap, Weak Heap</item>
+        <item>Binomial, Fibonacci &amp; D-ary Heap</item>
+        <item>Ternary &amp; Pairing Heap</item>
+        <item>Leftlist, Skew &amp; Min/Max Heap</item>
+        <item>Trie, Suffix Tree</item>
+        <item>Hash Tables</item>
+        <item>Graphs</item>
+        <item>Searching</item>
+        <item>Sorting</item>
+        <item>String Matching</item>
+        <item>Number Theory</item>
+        <item>Computational Geometry</item>
+        <item>Graph Search</item>
+        <item>Minimum Spanning Tree</item>
+        <item>Shortest Path</item>
+        <item>Bipartite Graphs</item>
+        <item>Recursion</item>
+    </array>
+    <array name="topics_embeddedsys">
+        <item>Embedded System</item>
+        <item>Embedded Processors</item>
+        <item>Memory Systems</item>
+        <item>Basic Peripherals</item>
+        <item>Interfacing to the Analog World</item>
+        <item>Interrupts &amp; Exceptions</item>
+        <item>Real time Operating systems</item>
+        <item>Middleware and Scheduling</item>
+        <item>Emulation &amp; Debugging Techniques</item>
+        <item>Buffering &amp; other Data Structures</item>
+        <item>Hardware/Software Codesign</item>
+        <item>Software for Embedded Systems</item>
+        <item>Specification</item>
+        <item>Validation</item>
+    </array>
+    <array name="topics_html">
+        <item>Fundamentals</item>
+        <item>HTML5 Introduction</item>
+        <item>HTML Markup, Forms &amp; Other Multimedia</item>
+        <item>HTML &amp; XHTML Element Reference</item>
+        <item>HTML Fonts, Tags and Elements</item>
+        <item>HTML Images &amp; Web page File</item>
+        <item>Web Performance Optimization</item>
+        <item>Tables, Javascript &amp; Jquery Basics</item>
+        <item>Text, Links &amp; Lists</item>
+        <item>Flash Videos, HTML5 Layout</item>
+        <item>HTML Google Maps</item>
+        <item>HTML Plugins</item>
+        <item>HTML5 Semantics</item>
+        <item>Responsive Overview-1</item>
+        <item>Responsive Overview-2</item>
+        <item>Responsive Overview-3</item>
+        <item>HTML Miscellaneous MCQs</item>
+    </array>
+    <array name="topics_ict_gatecseit">
+        <item>ICT MCQs Set-01 (500)</item>
+        <item>ICT MCQs Set-02 (1000)</item>
+        <item>ICT MCQs Set-03 (1000)</item>
+        <item>ICT MCQs Set-04 (1000)</item>
+        <item>ICT MCQs Set-05 (1000)</item>
+        <item>ICT MCQs Set-06 (1000)</item>
+        <item>ICT MCQs Set-07 (1000)</item>
+        <item>ICT MCQs Set-08 (1000)</item>
+        <item>ICT MCQs Set-09 (1000)</item>
+        <item>ICT MCQs Set-10 (1000)</item>
+        <item>ICT MCQs Set-11 (1000)</item>
+        <item>ICT MCQs Set-12 (1000)</item>
+    </array>
+    <array name="topics_importantcompmcqs_upsc_mcqsmate">
+        <item>Important Computer MCQs Set-01</item>
+        <item>Important Computer MCQs Set-02</item>
+        <item>Important Computer MCQs Set-03</item>
+        <item>Important Computer MCQs Set-04</item>
+    </array>
+    <array name="topics_iot">
+        <item>Open IoT Architecture</item>
+        <item>SOA Based Architecture</item>
+        <item>API Based Architecture</item>
+        <item>IoT Architecture for Smartgrid</item>
+        <item>IoT Architecture for Precision Agriculture</item>
+        <item>IoT Architecture for Smartcities</item>
+        <item>Galileo Gen 2 Board</item>
+        <item>LPC 2148 Pro Development Board</item>
+        <item>Microcontroller (8051)</item>
+        <item>Microcontroller (ARM 7)</item>
+        <item>Arduino</item>
+        <item>Rasberry Pi</item>
+        <item>Software Programming &amp; IoT Devices</item>
+        <item>Pressure Sensor</item>
+        <item>Accelerometer and Gyroscope Sensor</item>
+        <item>Temperature Sensor</item>
+        <item>Humidity Sensor</item>
+        <item>Proximity Sensor</item>
+        <item>Touch Sensor</item>
+        <item>Analog to Digital Converter</item>
+        <item>UART Protocol &amp; USART Protocols</item>
+        <item>I2C Protocol &amp; SPI Protocols</item>
+        <item>CoAP &amp; MQTT Protocols</item>
+        <item>HTTP &amp; XMPP Protocols</item>
+        <item>Network &amp; Transport Layers</item>
+        <item>IP and MAC address</item>
+        <item>IOT Gateway</item>
+        <item>Relationship between IoT and Big Data</item>
+        <item>Collecting &amp; Analysing Sensor Data</item>
+        <item>Setting up the Base IoT Hardware</item>
+        <item>Fog Computing</item>
+        <item>Working with the Cloud</item>
+        <item>Cloud Collaboration Framework</item>
+        <item>Exploring Future User Interface</item>
+        <item>Managing IoT Resources in the Cloud</item>
+        <item>Handling Actuator and Sensor</item>
+        <item>Designing for IoT</item>
+        <item>Emerging Technology and Toy Designs</item>
+    </array>
+    <array name="topics_java">
+        <item>Data Types, Variables &amp; Arrays</item>
+        <item>Operators, Classes &amp; Methods</item>
+        <item>Inheritence</item>
+        <item>String Handling</item>
+        <item>Exploring java.lang &amp; java.io</item>
+        <item>Serialization &amp; Networking</item>
+        <item>java.util - The Collections Framework</item>
+        <item>Exception Handling</item>
+        <item>Multithreading</item>
+        <item>I/O &amp; Applets</item>
+        <item>Regular Expressions</item>
+        <item>Event Handling</item>
+        <item>java.util - More Utility Classes</item>
+        <item>Interfaces &amp; Packages</item>
+        <item>Autoboxing &amp; Miscellaneous</item>
+        <item>Java Server Technologies &amp; Servlet</item>
+        <item>Session Management, JSP &amp; API</item>
+        <item>Application Lifecycle &amp; Annotations</item>
+    </array>
+    <array name="topics_mathbasics">
+        <item>Basic Maths Mcqs</item>
+        <item>Arithmatic MCQs</item>
+        <item>Number System</item>
+        <item>Problems on H.C.F and L.C.M</item>
+        <item>Fractions</item>
+        <item>Simplification</item>
+        <item>Square Root and Cube Root</item>
+        <item>Averages</item>
+        <item>Problems of Ages</item>
+        <item>Percentage</item>
+        <item>Profit and Loss</item>
+        <item>Ratio and Proportion</item>
+        <item>Time and Work</item>
+        <item>Time and Distance</item>
+        <item>Problems on Trains</item>
+        <item>Simple Interest</item>
+        <item>Areas</item>
+        <item>Volume and Surface Area</item>
+        <item>Pipes and Cisterns</item>
+        <item>Permutation and Combination</item>
+        <item>Probability</item>
+        <item>Odd Man Out Series</item>
+        <item>Algebra</item>
+        <item>Banker\'s Discount</item>
+        <item>Calendar</item>
+        <item>Boats and Streams</item>
+        <item>Time and Clock</item>
+        <item>Race and Games</item>
+        <item>Co-ordinate Geometry</item>
+        <item>True Discount</item>
+        <item>Sets, Relations and Functions</item>
+        <item>Quadratic and Polynomial Functions</item>
+        <item>Stocks and Shares</item>
+        <item>Linear Equations</item>
+        <item>Trigonometry</item>
+        <item>Men Food Mcqs</item>
+        <item>Mensuration</item>
+        <item>Partnership</item>
+        <item>Mixtures and Allegations</item>
+    </array>
+    <array name="topics_networking">
+        <item>Introduction</item>
+        <item>Network Models</item>
+        <item>Data and Signals</item>
+        <item>Digital Transmission</item>
+        <item>Analog Transmission</item>
+        <item>Multiplexing and Spreading</item>
+        <item>Transmission Media</item>
+        <item>Switching</item>
+        <item>Telephone &amp; Cable Networks</item>
+        <item>Error Detection and Correction</item>
+        <item>Data Link Control</item>
+        <item>Multiple Access</item>
+        <item>Wired LANs: Ethernet</item>
+        <item>Wireless LANs</item>
+        <item>Connecting LANs &amp; Virtual LANs</item>
+        <item>Cellular Telephone &amp; Satellite Networks</item>
+        <item>SONET/SDH</item>
+        <item>Virtual-Circuit Networks</item>
+        <item>Logical Addressing</item>
+        <item>Internet Protocol</item>
+        <item>Address Mapping &amp; Multicasting</item>
+        <item>Delivery, Forwarding, and Routing</item>
+        <item>UDP, TCP, and SCTP</item>
+        <item>Congestion Control</item>
+        <item>Domain Name System</item>
+        <item>Remote Logging and FTP</item>
+        <item>WWW and HTTP</item>
+        <item>Network Management: SNMP</item>
+        <item>Cryptography</item>
+        <item>Network Security</item>
+        <item>Internet Security: IPSec, Firewalls</item>
+        <item>Networking Basics</item>
+        <item>TCP/IP</item>
+        <item>IOS and Security Device Manager</item>
+        <item>IP Routing</item>
+        <item>Spanning Tree Protocol</item>
+        <item>Security</item>
+        <item>Wireless Technologies</item>
+        <item>Wide Area Networks</item>
+        <item>Internetworking</item>
+        <item>Subnetting</item>
+        <item>Virtual LANs</item>
+        <item>Network Address Translation</item>
+        <item>IPv6</item>
+        <item>Miscellaneous</item>
+        <item>Computer Networks Basics</item>
+        <item>OSI Model</item>
+        <item>Security &amp; Physical Layer</item>
+        <item>Application Layer</item>
+        <item>Transport Layer</item>
+        <item>Frame Relay</item>
+        <item>TCP/IP Protocol Suite</item>
+        <item>Networking</item>
+        <item>Network Layer</item>
+        <item>Electronic Mail &amp; File Transfer</item>
+        <item>P2P Protocol &amp; Error Detection</item>
+        <item>Miscellaneous MCQs Set-01</item>
+        <item>Miscellaneous MCQs Set-02</item>
+        <item>Miscellaneous MCQs Set-03</item>
+        <item>Miscellaneous MCQs Set-04</item>
+        <item>Miscellaneous MCQs Set-05</item>
+        <item>Miscellaneous MCQs Set-06</item>
+    </array>
+    <array name="topics_networksecurity">
+        <item>Classical Encryption Techniques</item>
+        <item>Block Ciphers and Data Encryption Standard</item>
+        <item>Basic Concepts in Number Theory and Finite Fields</item>
+        <item>Advanced Encryption Algorithm and Block Cipher Operation</item>
+        <item>Principles of PRNG</item>
+        <item>Pseudorandom Number Generators and Stream Ciphers</item>
+        <item>Blowfish Algorithm</item>
+        <item>RC4 and RC5</item>
+        <item>Number Theory</item>
+        <item>Public Key Cryptography and RSA</item>
+        <item>Elliptic Curve Arithmetic/Cryptography</item>
+        <item>Secure Hash Algorithms (SHA)</item>
+        <item>Message Authentication Codes, Whirlpool Algorithm</item>
+        <item>Key Management and Distribution</item>
+        <item>TCP/IP and Communication Networks</item>
+        <item>Internet Protocol, Network Addressing and Transport Level Security</item>
+        <item>Wireless Network Security</item>
+    </array>
+    <array name="topics_oop">
+        <item>OOPs Basic Concepts</item>
+        <item>Classes</item>
+        <item>Objects</item>
+        <item>OOP Features</item>
+        <item>Polymorphism</item>
+        <item>Encapsulation</item>
+        <item>Abstraction</item>
+        <item>Constructors</item>
+        <item>Types of Constructors</item>
+        <item>Copy Constructor</item>
+        <item>Overloading Constructors</item>
+        <item>Execution of Constructor or Destructor</item>
+        <item>Destructors</item>
+        <item>Access Specifiers</item>
+        <item>Private Access Specifier</item>
+        <item>Protected Access Specifier</item>
+        <item>Public Access Specifier</item>
+        <item>Class Members and Types</item>
+        <item>Object Details</item>
+        <item>Class Details</item>
+        <item>Inheritance and its Types</item>
+        <item>Member Functions and its Types</item>
+        <item>Exception Handling</item>
+        <item>Static Class Members</item>
+        <item>Assigning, Passing and Returning Object</item>
+        <item>Default Arguments vs Overloading</item>
+        <item>Upcasting and Downcasting</item>
+        <item>Memory Allocation</item>
+        <item>Inbuilt Classes</item>
+        <item>IO Class</item>
+    </array>
+    <array name="topics_os">
+        <item>Processes</item>
+        <item>Distributed Communication</item>
+        <item>CPU Scheduling</item>
+        <item>Process Synchronization</item>
+        <item>Deadlocks</item>
+        <item>Memory Management (Swapping etc.)</item>
+        <item>I/O Systems</item>
+        <item>Real Time Operating Systems(RTOS)</item>
+        <item>Multimedia Systems</item>
+        <item>Security</item>
+        <item>Threads, Virtual Memory, Pages</item>
+        <item>File Systems Protection, Performance</item>
+        <item>Mass-Storage Structures, RAID</item>
+        <item>Protection (Segmentation)</item>
+        <item>Distributed File Systems</item>
+        <item>Miscellaneous OS MCQs-01</item>
+        <item>Miscellaneous OS MCQs-02</item>
+        <item>Miscellaneous OS MCQs-03</item>
+        <item>Miscellaneous OS MCQs-04</item>
+        <item>Miscellaneous OS MCQs-05</item>
+    </array>
+    <array name="topics_professionalcommunication">
+        <item>Language as Skill of Communication, Phonetics and Articles</item>
+        <item>Definition and Types of Preposition</item>
+        <item>The Infinitive, The Participle and Clauses</item>
+        <item>Degrees of Comparison</item>
+        <item>Transformation of Sentences</item>
+        <item>Modifiers, Direct and Indirect Speech</item>
+        <item>Sentence Connectives, The Gerund and Punctuation and Capitalisation</item>
+        <item>Vocabulary and Use of Abbreviations</item>
+        <item>Correct Usage</item>
+        <item>Eponym, Concord and Homophones</item>
+        <item>Letter Writing</item>
+        <item>Paragraph and Proposal Writing</item>
+        <item>Verbal Communication</item>
+        <item>Oral Presentation</item>
+        <item>Technical Written Communication</item>
+        <item>Forms of Technical Writing</item>
+        <item>Report Writing</item>
+        <item>Advertising, Precis Writing and Short Essays</item>
+        <item>Interview Skills and Group Discussion</item>
+        <item>Communication: Process and Elements</item>
+        <item>Principles of Public Speaking, Speaking and Listening Skills</item>
+    </array>
+    <array name="topics_reasoning">
+        <item>Analogy MCQs Set-01</item>
+        <item>Analogy MCQs Set-02</item>
+        <item>Analogy MCQs Set-03</item>
+        <item>Analogy MCQs Set-04</item>
+        <item>Analogy MCQs Set-05</item>
+        <item>Analogy MCQs Set-06</item>
+        <item>Analogy MCQs Set-07</item>
+        <item>Analogy MCQs Set-08</item>
+        <item>Analogy MCQs Set-09</item>
+        <item>Classification MCQs Set-01</item>
+        <item>Classification MCQs Set-02</item>
+        <item>Classification MCQs Set-03</item>
+        <item>Classification MCQs Set-04</item>
+        <item>Classification MCQs Set-05</item>
+        <item>Classification MCQs Set-06</item>
+        <item>Classification MCQs Set-07</item>
+        <item>Classification MCQs Set-08</item>
+        <item>Classification MCQs Set-09</item>
+        <item>Classification MCQs Set-10</item>
+        <item>Odd Man Out MCQs Set-01</item>
+        <item>Odd Man Out MCQs Set-02</item>
+        <item>Odd Man Out MCQs Set-03</item>
+        <item>Odd Man Out MCQs Set-04</item>
+        <item>Odd Man Out MCQs Set-05</item>
+        <item>Odd Man Out MCQs Set-06</item>
+        <item>Number Series Completion Set-01</item>
+        <item>Number Series Completion Set-02</item>
+        <item>Number Series Completion Set-03</item>
+        <item>Number Series Completion Set-04</item>
+        <item>Number Series Completion Set-05</item>
+        <item>Number Series Completion Set-06</item>
+        <item>Intelligence &amp; Reasoning Miscellaneous MCQs Set-01</item>
+        <item>Intelligence &amp; Reasoning Miscellaneous MCQs Set-02</item>
+        <item>Intelligence &amp; Reasoning Miscellaneous MCQs Set-03</item>
+        <item>Intelligence &amp; Reasoning Miscellaneous MCQs Set-04</item>
+        <item>Intelligence &amp; Reasoning Miscellaneous MCQs Set-05</item>
+        <item>Intelligence &amp; Reasoning Miscellaneous MCQs Set-06</item>
+        <item>Intelligence &amp; Reasoning Miscellaneous MCQs Set-07</item>
+        <item>Intelligence &amp; Reasoning Miscellaneous MCQs Set-08</item>
+        <item>Intelligence &amp; Reasoning Miscellaneous MCQs Set-09</item>
+    </array>
+    <array name="topics_se">
+        <item>Software Engineering Basics</item>
+        <item>Processes, Models &amp; Agile Development</item>
+        <item>Software Requirement Engineering</item>
+        <item>Software Modelling</item>
+        <item>Software Evolution</item>
+        <item>Dependability and Security</item>
+        <item>Software Design</item>
+        <item>Software Metrics</item>
+        <item>Software Management</item>
+        <item>Software Evolution</item>
+        <item>Architectural Design</item>
+        <item>Design and Implementation</item>
+        <item>Advanced Software Engineering</item>
+        <item>Software Engineering types</item>
+        <item>Software Reliability &amp; Fault Tolerance</item>
+        <item>Software Testing &amp; Quality Management</item>
+    </array>
+</resources>

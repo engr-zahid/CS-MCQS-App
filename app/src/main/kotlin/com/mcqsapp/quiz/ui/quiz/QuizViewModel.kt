@@ -1,0 +1,186 @@
+package com.mcqsapp.quiz.ui.quiz
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.mcqsapp.quiz.data.content.Question as ContentQuestion
+import com.mcqsapp.quiz.data.content.QuestionRepository
+import com.mcqsapp.quiz.data.progress.ProgressRepository
+import com.mcqsapp.quiz.sound.SoundPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+
+sealed interface QuizScreenState {
+    data object Loading : QuizScreenState
+    data class Question(
+        val question: ContentQuestion,
+        val questionNumber: Int,
+        val masteredCount: Int,
+        val totalCount: Int,
+        val sessionCorrect: Int,
+        val sessionAttempts: Int,
+        val combo: Int,
+        val wasWrongBefore: Boolean,
+        val selectedIndex: Int?,
+        val isRevealed: Boolean,
+    ) : QuizScreenState
+    data class Complete(
+        val masteredCount: Int,
+        val totalCount: Int,
+        val sessionCorrect: Int,
+        val sessionAttempts: Int,
+    ) : QuizScreenState
+}
+
+/** An id-inclusive [startId, endId] range scoping the session to one topic; null means the whole subject. */
+data class TopicScope(val startId: Int, val endId: Int)
+
+/**
+ * Continuous, open-ended practice session over a subject's question bank (or, when [scope]
+ * is set, just the questions belonging to one topic within it). Questions are presented in
+ * id order. There's no fixed lesson size or lock: every not-yet-mastered question stays in
+ * the queue; a correct answer retires a question for good, a wrong one is spaced a few
+ * questions further down the queue so it resurfaces shortly after - not immediately, not at
+ * a random far-off point - which is closer to how spaced recall is meant to work.
+ */
+class QuizViewModel(
+    private val slug: String,
+    private val scope: TopicScope?,
+    private val questionRepository: QuestionRepository,
+    private val progressRepository: ProgressRepository,
+    private val soundPlayer: SoundPlayer,
+) : ViewModel() {
+
+    private var queue: MutableList<ContentQuestion> = mutableListOf()
+    private var totalCount = 0
+    private var masteredCount = 0
+    private var sessionCorrect = 0
+    private var sessionAttempts = 0
+    private var questionNumber = 0
+    private var combo = 0
+
+    /** Question ids known to have been answered wrong at least once (this session or before). */
+    private var wrongIds: MutableSet<Int> = mutableSetOf()
+
+    private val _state = MutableStateFlow<QuizScreenState>(QuizScreenState.Loading)
+    val state: StateFlow<QuizScreenState> = _state
+
+    init {
+        viewModelScope.launch {
+            loadQueue()
+            showNext()
+        }
+    }
+
+    private suspend fun loadQueue() {
+        val questions = if (scope != null) {
+            questionRepository.getQuestionsInRange(slug, scope.startId, scope.endId)
+        } else {
+            questionRepository.getAllQuestions(slug)
+        }
+        totalCount = questions.size
+
+        val progress = progressRepository.getSubjectProgress(slug)
+        val masteredIds = progress.filter { it.isMastered }.map { it.questionId }.toSet()
+        wrongIds = progress.filter { it.attempts > 0 && !it.isMastered }.map { it.questionId }.toMutableSet()
+        masteredCount = questions.count { it.id in masteredIds }
+        questionNumber = 0
+        // Sequential by id (already ordered from the repository) so the topic plays out in a
+        // predictable order; wrong answers get reshuffled forward, not the whole deck upfront.
+        queue = questions.filterNot { it.id in masteredIds }.toMutableList()
+    }
+
+    private fun showNext() {
+        val next = queue.firstOrNull()
+        _state.value = if (next == null) {
+            QuizScreenState.Complete(masteredCount, totalCount, sessionCorrect, sessionAttempts)
+        } else {
+            questionNumber++
+            QuizScreenState.Question(
+                question = next,
+                questionNumber = questionNumber,
+                masteredCount = masteredCount,
+                totalCount = totalCount,
+                sessionCorrect = sessionCorrect,
+                sessionAttempts = sessionAttempts,
+                combo = combo,
+                wasWrongBefore = next.id in wrongIds,
+                selectedIndex = null,
+                isRevealed = false,
+            )
+        }
+    }
+
+    fun selectOption(index: Int) {
+        val current = _state.value as? QuizScreenState.Question ?: return
+        if (current.isRevealed) return
+        soundPlayer.playTap()
+        _state.value = current.copy(selectedIndex = index)
+    }
+
+    fun onCheck() {
+        val current = _state.value as? QuizScreenState.Question ?: return
+        if (current.isRevealed || current.selectedIndex == null) return
+
+        val isCorrect = current.selectedIndex == current.question.correctIndex
+        sessionAttempts++
+        if (isCorrect) {
+            sessionCorrect++
+            combo++
+            soundPlayer.playCorrect()
+        } else {
+            combo = 0
+            wrongIds += current.question.id
+            soundPlayer.playIncorrect()
+        }
+
+        viewModelScope.launch {
+            progressRepository.recordAnswer(slug, current.question.id, isCorrect)
+        }
+
+        _state.value = current.copy(
+            isRevealed = true,
+            sessionCorrect = sessionCorrect,
+            sessionAttempts = sessionAttempts,
+            combo = combo,
+        )
+    }
+
+    fun onContinue() {
+        val current = _state.value as? QuizScreenState.Question ?: return
+        if (!current.isRevealed) return
+
+        val wasCorrect = current.selectedIndex == current.question.correctIndex
+        if (queue.isNotEmpty()) queue.removeAt(0)
+
+        if (wasCorrect) {
+            masteredCount++
+        } else {
+            val insertIndex = minOf(REVIEW_INTERVAL, queue.size)
+            queue.add(insertIndex, current.question)
+        }
+
+        if (queue.isEmpty()) soundPlayer.playComplete()
+        showNext()
+    }
+
+    fun resetProgress() {
+        viewModelScope.launch {
+            if (scope != null) {
+                progressRepository.resetRange(slug, scope.startId, scope.endId)
+            } else {
+                progressRepository.resetSubject(slug)
+            }
+            sessionCorrect = 0
+            sessionAttempts = 0
+            combo = 0
+            loadQueue()
+            showNext()
+        }
+    }
+
+    companion object {
+        /** How many other questions a missed one is spaced behind before it resurfaces. */
+        private const val REVIEW_INTERVAL = 4
+    }
+}

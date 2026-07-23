@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.MCQSApp" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#58CC02</item>
+        <item name="android:windowBackground">#FFFFFF</item>
+    </style>
+</resources>
