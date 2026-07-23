@@ -17,3 +17,11 @@ data class SubjectMasteredCount(
     val subjectSlug: String,
     val masteredCount: Int,
 )
+
+/** Whole-table aggregates computed in SQL so the progress table never has to be loaded into memory. */
+data class GlobalStatsRow(
+    val questionsToday: Int,
+    val totalMastered: Int,
+    val totalAttempts: Int,
+    val totalCorrect: Int,
+)

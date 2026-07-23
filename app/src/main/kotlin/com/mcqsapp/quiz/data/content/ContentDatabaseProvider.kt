@@ -13,10 +13,14 @@ import java.util.concurrent.ConcurrentHashMap
 object ContentDatabaseProvider {
     private val openDatabases = ConcurrentHashMap<String, SQLiteDatabase>()
 
+    // One lock per subject so first-use copies of different databases can run in parallel
+    // (the home screen touches all of them at once) instead of queuing behind a single lock.
+    private val locks = ConcurrentHashMap<String, Any>()
+
     fun getDatabase(context: Context, slug: String): SQLiteDatabase {
         openDatabases[slug]?.let { if (it.isOpen) return it }
 
-        synchronized(this) {
+        synchronized(locks.computeIfAbsent(slug) { Any() }) {
             openDatabases[slug]?.let { if (it.isOpen) return it }
 
             val destDir = File(context.filesDir, "content_db")

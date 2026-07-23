@@ -4,6 +4,8 @@ import android.content.Context
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 
 data class AnswerResult(
@@ -23,11 +25,14 @@ class ProgressRepository(context: Context) {
     private val questionDao = db.questionProgressDao()
     private val statsDao = db.userStatsDao()
 
-    fun observeSubjectProgress(slug: String): Flow<List<QuestionProgressEntity>> =
-        questionDao.observeForSubject(slug)
-
     suspend fun getSubjectProgress(slug: String): List<QuestionProgressEntity> =
         questionDao.getForSubject(slug)
+
+    fun observeMasteredIds(slug: String): Flow<List<Int>> =
+        questionDao.observeMasteredIds(slug)
+
+    suspend fun getMasteredIds(slug: String): List<Int> =
+        questionDao.getMasteredIds(slug)
 
     /** subjectSlug -> number of mastered questions, for showing progress on the subject list. */
     fun observeMasteredCounts(): Flow<Map<String, Int>> =
@@ -55,18 +60,20 @@ class ProgressRepository(context: Context) {
 
     fun observeLastAttempt(): Flow<QuestionProgressEntity?> = questionDao.observeLastAttempt()
 
-    /** Today/mastered/accuracy are all derived from existing per-question attempt fields - no new storage. */
-    fun observeGlobalStats(): Flow<GlobalStats> =
-        questionDao.observeAll().map { rows ->
-            val startOfDayMs = LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
-            val endOfDayMs = LocalDate.now().plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
-            val questionsToday = rows.count { it.lastAttemptAtEpochMs in startOfDayMs until endOfDayMs }
-            val totalMastered = rows.count { it.isMastered }
-            val totalAttempts = rows.sumOf { it.attempts }
-            val totalCorrect = rows.sumOf { it.correctAttempts }
-            val accuracyPercent = if (totalAttempts > 0) totalCorrect * 100 / totalAttempts else 0
-            GlobalStats(questionsToday, totalMastered, accuracyPercent)
-        }
+    /** Today/mastered/accuracy are all derived from existing per-question attempt fields - no new storage.
+     *  Aggregated in SQL; the day boundary is captured per collection, so the flow restarting
+     *  (e.g. returning to the screen) picks up a date rollover. */
+    fun observeGlobalStats(): Flow<GlobalStats> = flow {
+        val zone = ZoneId.systemDefault()
+        val startOfDayMs = LocalDate.now().atStartOfDay(zone).toInstant().toEpochMilli()
+        val endOfDayMs = LocalDate.now().plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+        emitAll(
+            questionDao.observeGlobalStatsRow(startOfDayMs, endOfDayMs).map { row ->
+                val accuracyPercent = if (row.totalAttempts > 0) row.totalCorrect * 100 / row.totalAttempts else 0
+                GlobalStats(row.questionsToday, row.totalMastered, accuracyPercent)
+            },
+        )
+    }
 
     suspend fun resetAllProgress() {
         questionDao.resetAll()

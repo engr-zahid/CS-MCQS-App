@@ -87,6 +87,7 @@ fun SubjectListScreen(
     val topicStats by viewModel.topicStats.collectAsStateWithLifecycle()
     val globalStats by viewModel.globalStats.collectAsStateWithLifecycle()
     val resumeInfo by viewModel.resumeInfo.collectAsStateWithLifecycle()
+    val isBootstrapping by viewModel.isBootstrapping.collectAsStateWithLifecycle()
 
     val context = LocalContext.current
     val drawerState = rememberDrawerState(DrawerValue.Closed)
@@ -121,11 +122,16 @@ fun SubjectListScreen(
             Scaffold(
                 containerColor = MaterialTheme.colorScheme.background,
                 topBar = {
-                    HomeTopBar(
-                        streak = stats.currentStreak,
-                        xp = stats.totalXp,
-                        onMenuClick = { coroutineScope.launch { drawerState.open() } },
-                    )
+                    Column {
+                        HomeTopBar(
+                            streak = stats.currentStreak,
+                            xp = stats.totalXp,
+                            onMenuClick = { coroutineScope.launch { drawerState.open() } },
+                        )
+                        if (isBootstrapping) {
+                            LinearProgressIndicator(modifier = Modifier.fillMaxWidth().height(2.dp))
+                        }
+                    }
                 },
             ) { padding ->
                 LazyColumn(

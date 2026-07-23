@@ -34,7 +34,7 @@ fun MCQSApp(container: AppContainer) {
             val viewModel: SubjectListViewModel = viewModel(
                 factory = viewModelFactory {
                     initializer {
-                        SubjectListViewModel(context, container.questionRepository, container.progressRepository)
+                        SubjectListViewModel(context, container.progressRepository, container.aggregateRepository)
                     }
                 },
             )
@@ -105,6 +105,7 @@ fun MCQSApp(container: AppContainer) {
                             scope,
                             container.questionRepository,
                             container.progressRepository,
+                            container.aggregateRepository,
                             container.soundPlayer,
                         )
                     }

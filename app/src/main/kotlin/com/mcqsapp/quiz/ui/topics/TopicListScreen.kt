@@ -41,8 +41,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.text.font.FontWeight
@@ -68,11 +70,13 @@ fun TopicListScreen(
     onTopicClick: (Topic) -> Unit,
 ) {
     val topics by viewModel.uiState.collectAsStateWithLifecycle()
-    val tint = runCatching { Color(android.graphics.Color.parseColor(viewModel.subjectColorHex)) }
-        .getOrDefault(DuoBlue)
-    val currentIndex = topics.indexOfFirst { it.masteredCount < it.topic.questionCount }
-    val totalMastered = topics.sumOf { it.masteredCount }
-    val totalQuestions = topics.sumOf { it.topic.questionCount }
+    val tint = remember(viewModel.subjectColorHex) {
+        runCatching { Color(android.graphics.Color.parseColor(viewModel.subjectColorHex)) }
+            .getOrDefault(DuoBlue)
+    }
+    val currentIndex = remember(topics) { topics.indexOfFirst { it.masteredCount < it.topic.questionCount } }
+    val totalMastered = remember(topics) { topics.sumOf { it.masteredCount } }
+    val totalQuestions = remember(topics) { topics.sumOf { it.topic.questionCount } }
 
     MCQSNightTheme {
         Scaffold(
@@ -215,13 +219,6 @@ private fun TopicNode(state: TopicUiState, offsetX: Dp, isCurrent: Boolean, tint
     val nodeSize = if (isCurrent) 76.dp else 64.dp
     val ringSize = nodeSize + 12.dp
 
-    val pulse by rememberInfiniteTransition(label = "pulse").animateFloat(
-        initialValue = 0.35f,
-        targetValue = 0.75f,
-        animationSpec = infiniteRepeatable(tween(900, easing = LinearEasing), RepeatMode.Reverse),
-        label = "pulseAlpha",
-    )
-
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -254,11 +251,7 @@ private fun TopicNode(state: TopicUiState, offsetX: Dp, isCurrent: Boolean, tint
                 contentAlignment = Alignment.Center,
             ) {
                 if (isCurrent) {
-                    Box(
-                        modifier = Modifier
-                            .size(ringSize + 14.dp)
-                            .background(DuoGreen.copy(alpha = pulse * 0.25f), CircleShape),
-                    )
+                    PulsingHalo(size = ringSize + 14.dp)
                 }
                 if (isStarted && !isComplete) {
                     CircularProgressIndicator(
@@ -318,4 +311,21 @@ private fun TopicNode(state: TopicUiState, offsetX: Dp, isCurrent: Boolean, tint
             )
         }
     }
+}
+
+/** The animated alpha is read only inside the draw lambda, so the pulse just redraws -
+ *  it never recomposes or relayouts the node. Composed solely for the current topic. */
+@Composable
+private fun PulsingHalo(size: Dp) {
+    val pulse by rememberInfiniteTransition(label = "pulse").animateFloat(
+        initialValue = 0.35f,
+        targetValue = 0.75f,
+        animationSpec = infiniteRepeatable(tween(900, easing = LinearEasing), RepeatMode.Reverse),
+        label = "pulseAlpha",
+    )
+    Box(
+        modifier = Modifier
+            .size(size)
+            .drawBehind { drawCircle(DuoGreen.copy(alpha = pulse * 0.25f)) },
+    )
 }
