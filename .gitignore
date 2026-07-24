@@ -35,3 +35,8 @@ Thumbs.db
 # Keystores - never commit signing keys
 *.jks
 *.keystore
+
+# Raw scraped source databases and the data-prep pipeline (not part of the Android build;
+# app/src/main/assets/databases/*.sqlite is the generated, bundled output that actually ships)
+/Databases/
+/scripts/
