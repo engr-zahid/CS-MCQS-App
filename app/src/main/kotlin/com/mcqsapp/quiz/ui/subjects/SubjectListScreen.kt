@@ -21,7 +21,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LocalFireDepartment
@@ -57,6 +56,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -342,80 +342,93 @@ private fun SubjectRow(
         ?: if (subject.questionCount > 0) masteredCount / subject.questionCount.toFloat() else 0f
     val hasProgress = progress > 0f
 
+    // Topics read like "episodes" when available (small, meaningful counts); otherwise fall
+    // back to the raw question tally, which is the only progress unit subjects without a
+    // topics table have.
+    val fractionLabel: String
+    val remainingLabel: String
+    if (topicStats != null) {
+        fractionLabel = "${topicStats.completedTopics}/${topicStats.totalTopics}"
+        val remaining = topicStats.totalTopics - topicStats.completedTopics
+        remainingLabel = if (remaining <= 0) "done" else "$remaining left"
+    } else {
+        fractionLabel = "${numberFormat.format(masteredCount)}/${numberFormat.format(subject.questionCount)}"
+        val remaining = subject.questionCount - masteredCount
+        remainingLabel = if (remaining <= 0) "done" else "${numberFormat.format(remaining)} left"
+    }
+
     Row(
-        verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .height(72.dp)
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = 16.dp, vertical = 14.dp),
     ) {
         Box(
             modifier = Modifier
-                .size(36.dp)
-                .background(palette.tint, RoundedCornerShape(10.dp)),
+                .width(64.dp)
+                .height(88.dp)
+                .background(palette.tint, RoundedCornerShape(12.dp)),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(icon, contentDescription = null, tint = palette.accent, modifier = Modifier.size(20.dp))
+            Icon(icon, contentDescription = null, tint = palette.accent, modifier = Modifier.size(32.dp))
         }
 
         Column(
             modifier = Modifier
                 .weight(1f)
-                .padding(horizontal = 12.dp),
+                .padding(start = 14.dp)
+                .align(Alignment.CenterVertically),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = subject.displayName,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Medium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    modifier = Modifier.weight(1f),
-                )
-                Text(
-                    text = "${(progress * 100).toInt()}%",
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = if (hasProgress) palette.accent else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            LinearProgressIndicator(
-                progress = { progress },
-                color = palette.accent,
-                trackColor = Color(0xFF2A2A30),
-                strokeCap = StrokeCap.Round,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(4.dp)
-                    .padding(top = 6.dp),
+            Text(
+                text = subject.displayName,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                color = MaterialTheme.colorScheme.onBackground,
             )
             Text(
-                text = subjectSubtitle(subject, masteredCount, topicStats),
+                text = subjectSubtitle(subject, masteredCount),
                 style = MaterialTheme.typography.bodySmall,
-                fontSize = 11.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 4.dp),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 2.dp),
+            )
+            Spacer(Modifier.height(10.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                LinearProgressIndicator(
+                    progress = { progress },
+                    color = palette.accent,
+                    trackColor = Color(0xFF2A2A30),
+                    strokeCap = StrokeCap.Round,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(6.dp),
+                )
+                Text(
+                    text = fractionLabel,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = if (hasProgress) palette.accent else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 10.dp),
+                )
+            }
+            Text(
+                text = remainingLabel,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 4.dp),
+                textAlign = TextAlign.End,
             )
         }
-
-        Icon(
-            Icons.AutoMirrored.Filled.KeyboardArrowRight,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 
-private fun subjectSubtitle(subject: Subject, masteredCount: Int, topicStats: SubjectTopicStats?): String {
-    val questionsPart = "${numberFormat.format(masteredCount)} / ${numberFormat.format(subject.questionCount)} questions"
-    return if (topicStats != null) {
-        "${topicStats.completedTopics} of ${topicStats.totalTopics} topics · $questionsPart"
-    } else {
-        questionsPart
-    }
-}
+private fun subjectSubtitle(subject: Subject, masteredCount: Int): String =
+    "${numberFormat.format(masteredCount)} / ${numberFormat.format(subject.questionCount)} questions"
 
 @Composable
 private fun AppDrawerContent(
