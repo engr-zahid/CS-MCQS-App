@@ -20,6 +20,16 @@ interface QuestionProgressDao {
     @Query("SELECT subjectSlug, COUNT(*) as masteredCount FROM question_progress WHERE isMastered = 1 GROUP BY subjectSlug")
     fun observeMasteredCounts(): Flow<List<SubjectMasteredCount>>
 
+    /** Drives the Mistake Vault's subject list - one row per subject with at least one unmastered, attempted question. */
+    @Query("SELECT subjectSlug, COUNT(*) as count FROM question_progress WHERE isMastered = 0 AND attempts > 0 GROUP BY subjectSlug")
+    fun observeWrongCountsBySubject(): Flow<List<SubjectWrongCount>>
+
+    @Query("SELECT * FROM question_progress WHERE subjectSlug = :slug AND isMastered = 0 AND attempts > 0 ORDER BY questionId")
+    fun observeWrongForSubject(slug: String): Flow<List<QuestionProgressEntity>>
+
+    @Query("SELECT questionId FROM question_progress WHERE subjectSlug = :slug AND isMastered = 0 AND attempts > 0")
+    suspend fun getWrongQuestionIds(slug: String): List<Int>
+
     @Query("SELECT questionId FROM question_progress WHERE subjectSlug = :slug AND isMastered = 1")
     fun observeMasteredIds(slug: String): Flow<List<Int>>
 

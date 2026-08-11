@@ -8,6 +8,10 @@ object Routes {
     const val BOOKMARK_TOPICS = "bookmarks/{slug}"
     const val BOOKMARK_QUESTIONS = "bookmarks/{slug}/{start}/{end}"
     const val BOOKMARK_QUIZ = "bookmarkQuiz/{slug}/{start}/{end}"
+    const val MISTAKES = "mistakes"
+    const val MISTAKE_QUESTIONS = "mistakes/{slug}"
+    const val MISTAKE_QUIZ = "mistakeQuiz/{slug}"
+    const val BADGES = "badges"
 
     /** -1/-1 for start/end means "whole subject, no topic scope". */
     const val NO_SCOPE = -1
@@ -20,4 +24,6 @@ object Routes {
     fun bookmarkTopics(slug: String) = "bookmarks/$slug"
     fun bookmarkQuestions(slug: String, startId: Int = NO_SCOPE, endId: Int = NO_SCOPE) = "bookmarks/$slug/$startId/$endId"
     fun bookmarkQuiz(slug: String, startId: Int = NO_SCOPE, endId: Int = NO_SCOPE) = "bookmarkQuiz/$slug/$startId/$endId"
+    fun mistakeQuestions(slug: String) = "mistakes/$slug"
+    fun mistakeQuiz(slug: String) = "mistakeQuiz/$slug"
 }

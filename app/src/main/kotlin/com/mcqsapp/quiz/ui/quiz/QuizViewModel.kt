@@ -29,6 +29,8 @@ sealed interface QuizScreenState {
         val wasWrongBefore: Boolean,
         val selectedIndex: Int?,
         val isRevealed: Boolean,
+        /** Correct/wrong outcome of up to the last few submitted answers this session, oldest first. */
+        val recentOutcomes: List<Boolean>,
     ) : QuizScreenState
     data class Complete(
         val masteredCount: Int,
@@ -54,6 +56,8 @@ class QuizViewModel(
     private val scope: TopicScope?,
     /** When true, the session is restricted to this subject/scope's bookmarked questions only. */
     private val bookmarkedOnly: Boolean = false,
+    /** When true, the session is restricted to this subject's currently-unmastered, previously-wrong questions (the Mistake Vault's "Retry"). */
+    private val wrongOnly: Boolean = false,
     private val questionRepository: QuestionRepository,
     private val progressRepository: ProgressRepository,
     private val aggregateRepository: AggregateRepository,
@@ -70,6 +74,9 @@ class QuizViewModel(
 
     /** Question ids known to have been answered wrong at least once (this session or before). */
     private var wrongIds: MutableSet<Int> = mutableSetOf()
+
+    /** Rolling window of this session's most recent answer outcomes, oldest first. */
+    private val recentOutcomes: MutableList<Boolean> = mutableListOf()
 
     private val _state = MutableStateFlow<QuizScreenState>(QuizScreenState.Loading)
     val state: StateFlow<QuizScreenState> = _state
@@ -97,6 +104,10 @@ class QuizViewModel(
         if (bookmarkedOnly) {
             val bookmarkedIds = progressRepository.getBookmarkedIds(slug)
             questions = questions.filter { it.id in bookmarkedIds }
+        }
+        if (wrongOnly) {
+            val wrongIdsToRetry = progressRepository.getWrongIds(slug)
+            questions = questions.filter { it.id in wrongIdsToRetry }
         }
         totalCount = questions.size
 
@@ -128,6 +139,7 @@ class QuizViewModel(
                 wasWrongBefore = next.id in wrongIds,
                 selectedIndex = null,
                 isRevealed = false,
+                recentOutcomes = recentOutcomes.toList(),
             )
         }
     }
@@ -141,9 +153,10 @@ class QuizViewModel(
 
     fun onCheck() {
         val current = _state.value as? QuizScreenState.Question ?: return
-        if (current.isRevealed || current.selectedIndex == null) return
+        if (current.isRevealed) return
+        val selectedIndex = current.selectedIndex ?: return
 
-        val isCorrect = current.selectedIndex == current.question.correctIndex
+        val isCorrect = selectedIndex == current.question.correctIndex
         sessionAttempts++
         if (isCorrect) {
             sessionCorrect++
@@ -156,15 +169,19 @@ class QuizViewModel(
         }
 
         viewModelScope.launch {
-            progressRepository.recordAnswer(slug, current.question.id, isCorrect)
+            progressRepository.recordAnswer(slug, current.question.id, selectedIndex, isCorrect)
             aggregateRepository.refreshSubject(slug)
         }
+
+        recentOutcomes.add(isCorrect)
+        while (recentOutcomes.size > MAX_RECENT_OUTCOMES) recentOutcomes.removeAt(0)
 
         _state.value = current.copy(
             isRevealed = true,
             sessionCorrect = sessionCorrect,
             sessionAttempts = sessionAttempts,
             combo = combo,
+            recentOutcomes = recentOutcomes.toList(),
         )
     }
 
@@ -202,6 +219,7 @@ class QuizViewModel(
                 progressRepository.resetSubject(slug)
             }
             aggregateRepository.refreshSubject(slug)
+            recentOutcomes.clear()
             sessionCorrect = 0
             sessionAttempts = 0
             combo = 0
@@ -213,5 +231,8 @@ class QuizViewModel(
     companion object {
         /** How many other questions a missed one is spaced behind before it resurfaces. */
         private const val REVIEW_INTERVAL = 4
+
+        /** How many recent answer outcomes the session dots strip shows. */
+        private const val MAX_RECENT_OUTCOMES = 6
     }
 }

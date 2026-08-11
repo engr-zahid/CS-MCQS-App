@@ -1,9 +1,9 @@
 package com.mcqsapp.quiz.ui.subjects
 
 import android.content.Intent
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,12 +20,17 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
@@ -56,7 +61,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -83,6 +87,8 @@ fun SubjectListScreen(
     onSubjectClick: (Subject) -> Unit,
     onResumeClick: (slug: String, startId: Int, endId: Int) -> Unit,
     onBookmarksClick: () -> Unit,
+    onMistakesClick: () -> Unit,
+    onBadgesClick: () -> Unit,
 ) {
     val stats by viewModel.userStats.collectAsStateWithLifecycle()
     val masteredCounts by viewModel.masteredCounts.collectAsStateWithLifecycle()
@@ -96,6 +102,14 @@ fun SubjectListScreen(
     val coroutineScope = rememberCoroutineScope()
     var showCredits by remember { mutableStateOf(false) }
     var showResetConfirm by remember { mutableStateOf(false) }
+    var searchQuery by remember { mutableStateOf("") }
+    val filteredSubjects = remember(viewModel.subjects, searchQuery) {
+        if (searchQuery.isBlank()) {
+            viewModel.subjects
+        } else {
+            viewModel.subjects.filter { it.displayName.contains(searchQuery, ignoreCase = true) }
+        }
+    }
 
     MCQSNightTheme {
         ModalNavigationDrawer(
@@ -113,6 +127,14 @@ fun SubjectListScreen(
                     onBookmarks = {
                         coroutineScope.launch { drawerState.close() }
                         onBookmarksClick()
+                    },
+                    onMistakes = {
+                        coroutineScope.launch { drawerState.close() }
+                        onMistakesClick()
+                    },
+                    onBadges = {
+                        coroutineScope.launch { drawerState.close() }
+                        onBadgesClick()
                     },
                     onCredits = {
                         showCredits = true
@@ -157,14 +179,41 @@ fun SubjectListScreen(
                     item {
                         StatsStrip(globalStats = globalStats)
                     }
-                    items(viewModel.subjects, key = { it.slug }) { subject ->
+                    item {
+                        SubjectSearchField(
+                            query = searchQuery,
+                            onQueryChange = { searchQuery = it },
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        )
+                    }
+                    if (searchQuery.isBlank()) {
+                        item {
+                            Text(
+                                text = "SUBJECTS",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(start = 16.dp, top = 4.dp, bottom = 4.dp),
+                            )
+                        }
+                    }
+                    if (filteredSubjects.isEmpty()) {
+                        item {
+                            Text(
+                                text = "No subjects match \"$searchQuery\"",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 24.dp),
+                            )
+                        }
+                    }
+                    items(filteredSubjects, key = { it.slug }) { subject ->
                         SubjectRow(
                             subject = subject,
                             masteredCount = masteredCounts[subject.slug] ?: 0,
                             topicStats = topicStats[subject.slug],
+                            isResumeTarget = resumeInfo?.subjectSlug == subject.slug,
                             onClick = { onSubjectClick(subject) },
                         )
-                        HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
                     }
                 }
             }
@@ -290,6 +339,55 @@ private fun ResumeCard(resumeInfo: ResumeInfo, onClick: () -> Unit) {
 }
 
 @Composable
+private fun SubjectSearchField(query: String, onQueryChange: (String) -> Unit, modifier: Modifier = Modifier) {
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)),
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+        ) {
+            Icon(
+                Icons.Filled.Search,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp),
+            )
+            Spacer(Modifier.width(10.dp))
+            Box(modifier = Modifier.weight(1f)) {
+                if (query.isEmpty()) {
+                    Text(
+                        text = "Search subjects",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                BasicTextField(
+                    value = query,
+                    onValueChange = onQueryChange,
+                    singleLine = true,
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onBackground),
+                    cursorBrush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.onBackground),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            if (query.isNotEmpty()) {
+                IconButton(onClick = { onQueryChange("") }, modifier = Modifier.size(20.dp)) {
+                    Icon(
+                        Icons.Filled.Clear,
+                        contentDescription = "Clear search",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun StatsStrip(globalStats: GlobalStats) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -333,107 +431,121 @@ private fun SubjectRow(
     subject: Subject,
     masteredCount: Int,
     topicStats: SubjectTopicStats?,
+    isResumeTarget: Boolean,
     onClick: () -> Unit,
 ) {
     val palette = remember(subject.slug, subject.colorHex) { subjectPalette(subject.slug, subject.colorHex) }
-    val icon = remember(subject.slug) { subjectIcon(subject.slug) }
+    val code = remember(subject.displayName) { subjectCode(subject.displayName) }
 
     val progress = topicStats?.topicWeightedFraction
         ?: if (subject.questionCount > 0) masteredCount / subject.questionCount.toFloat() else 0f
-    val hasProgress = progress > 0f
 
-    // Topics read like "episodes" when available (small, meaningful counts); otherwise fall
-    // back to the raw question tally, which is the only progress unit subjects without a
-    // topics table have.
-    val fractionLabel: String
-    val remainingLabel: String
-    if (topicStats != null) {
-        fractionLabel = "${topicStats.completedTopics}/${topicStats.totalTopics}"
-        val remaining = topicStats.totalTopics - topicStats.completedTopics
-        remainingLabel = if (remaining <= 0) "done" else "$remaining left"
+    val metaText = if (topicStats != null) {
+        "${topicStats.totalTopics} units · ${numberFormat.format(subject.questionCount)} MCQs"
     } else {
-        fractionLabel = "${numberFormat.format(masteredCount)}/${numberFormat.format(subject.questionCount)}"
-        val remaining = subject.questionCount - masteredCount
-        remainingLabel = if (remaining <= 0) "done" else "${numberFormat.format(remaining)} left"
+        "${numberFormat.format(subject.questionCount)} MCQs"
     }
 
-    Row(
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)),
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = 16.dp, vertical = 6.dp),
     ) {
-        Box(
-            modifier = Modifier
-                .width(64.dp)
-                .height(88.dp)
-                .background(palette.tint, RoundedCornerShape(12.dp)),
-            contentAlignment = Alignment.Center,
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(14.dp),
         ) {
-            Icon(icon, contentDescription = null, tint = palette.accent, modifier = Modifier.size(32.dp))
-        }
+            Box(
+                modifier = Modifier
+                    .size(52.dp)
+                    .background(palette.tint, RoundedCornerShape(14.dp)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = code,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = if (code.length > 3) 11.sp else 14.sp,
+                    color = palette.accent,
+                )
+            }
 
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .padding(start = 14.dp)
-                .align(Alignment.CenterVertically),
-        ) {
-            Text(
-                text = subject.displayName,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
-            Text(
-                text = subjectSubtitle(subject, masteredCount),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 2.dp),
-            )
-            Spacer(Modifier.height(10.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(start = 14.dp, end = 10.dp),
+            ) {
+                Text(
+                    text = subject.displayName,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
+                Text(
+                    text = metaText,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+                Spacer(Modifier.height(9.dp))
                 LinearProgressIndicator(
                     progress = { progress },
                     color = palette.accent,
                     trackColor = Color(0xFF2A2A30),
                     strokeCap = StrokeCap.Round,
                     modifier = Modifier
-                        .weight(1f)
+                        .fillMaxWidth()
                         .height(6.dp),
                 )
-                Text(
-                    text = fractionLabel,
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = if (hasProgress) palette.accent else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 10.dp),
-                )
             }
-            Text(
-                text = remainingLabel,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 4.dp),
-                textAlign = TextAlign.End,
+
+            SubjectStateBadge(
+                isResumeTarget = isResumeTarget,
+                masteredCount = masteredCount,
+                progress = progress,
+                accent = palette.accent,
             )
         }
     }
 }
 
-private fun subjectSubtitle(subject: Subject, masteredCount: Int): String =
-    "${numberFormat.format(masteredCount)} / ${numberFormat.format(subject.questionCount)} questions"
+@Composable
+private fun SubjectStateBadge(isResumeTarget: Boolean, masteredCount: Int, progress: Float, accent: Color) {
+    val (text, filled) = when {
+        isResumeTarget -> "GO" to true
+        masteredCount > 0 -> "${(progress * 100).toInt()}%" to false
+        else -> "NEW" to false
+    }
+    val badgeColor = if (masteredCount > 0 || isResumeTarget) accent else MaterialTheme.colorScheme.onSurfaceVariant
+
+    Surface(
+        shape = RoundedCornerShape(10.dp),
+        color = if (filled) badgeColor else badgeColor.copy(alpha = 0.15f),
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.ExtraBold,
+            color = if (filled) MaterialTheme.colorScheme.background else badgeColor,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+        )
+    }
+}
 
 @Composable
 private fun AppDrawerContent(
     onShareApp: () -> Unit,
     onBookmarks: () -> Unit,
+    onMistakes: () -> Unit,
+    onBadges: () -> Unit,
     onCredits: () -> Unit,
     onResetProgress: () -> Unit,
 ) {
@@ -465,6 +577,20 @@ private fun AppDrawerContent(
             icon = { Icon(Icons.Filled.Bookmark, contentDescription = null) },
             selected = false,
             onClick = onBookmarks,
+            modifier = Modifier.padding(horizontal = 12.dp),
+        )
+        NavigationDrawerItem(
+            label = { Text("Mistake Vault") },
+            icon = { Icon(Icons.Filled.History, contentDescription = null) },
+            selected = false,
+            onClick = onMistakes,
+            modifier = Modifier.padding(horizontal = 12.dp),
+        )
+        NavigationDrawerItem(
+            label = { Text("Achievements") },
+            icon = { Icon(Icons.Filled.EmojiEvents, contentDescription = null) },
+            selected = false,
+            onClick = onBadges,
             modifier = Modifier.padding(horizontal = 12.dp),
         )
         NavigationDrawerItem(

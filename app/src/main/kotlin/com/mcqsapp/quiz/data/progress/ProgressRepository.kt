@@ -54,6 +54,14 @@ class ProgressRepository(context: Context) {
     suspend fun getMasteredIds(slug: String): List<Int> =
         questionDao.getMasteredIds(slug)
 
+    /** subjectSlug -> number of unmastered, attempted-at-least-once questions, for the Mistake Vault. */
+    fun observeWrongCountsBySubject(): Flow<Map<String, Int>> =
+        questionDao.observeWrongCountsBySubject().map { rows -> rows.associate { it.subjectSlug to it.count } }
+
+    fun observeWrongForSubject(slug: String): Flow<List<QuestionProgressEntity>> = questionDao.observeWrongForSubject(slug)
+
+    suspend fun getWrongIds(slug: String): Set<Int> = questionDao.getWrongQuestionIds(slug).toSet()
+
     /** subjectSlug -> number of mastered questions, for showing progress on the subject list. */
     fun observeMasteredCounts(): Flow<Map<String, Int>> =
         questionDao.observeMasteredCounts().map { rows -> rows.associate { it.subjectSlug to it.masteredCount } }
@@ -100,7 +108,7 @@ class ProgressRepository(context: Context) {
         statsDao.resetAll()
     }
 
-    suspend fun recordAnswer(slug: String, questionId: Int, isCorrect: Boolean): AnswerResult {
+    suspend fun recordAnswer(slug: String, questionId: Int, selectedIndex: Int, isCorrect: Boolean): AnswerResult {
         val existing = questionDao.getOne(slug, questionId)
         questionDao.upsert(
             QuestionProgressEntity(
@@ -110,6 +118,7 @@ class ProgressRepository(context: Context) {
                 attempts = (existing?.attempts ?: 0) + 1,
                 correctAttempts = (existing?.correctAttempts ?: 0) + if (isCorrect) 1 else 0,
                 lastAttemptAtEpochMs = System.currentTimeMillis(),
+                lastWrongOptionIndex = if (isCorrect) existing?.lastWrongOptionIndex else selectedIndex,
             ),
         )
 

@@ -14,12 +14,18 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.mcqsapp.quiz.AppContainer
 import com.mcqsapp.quiz.data.content.SubjectCatalog
+import com.mcqsapp.quiz.ui.badges.BadgesScreen
+import com.mcqsapp.quiz.ui.badges.BadgesViewModel
 import com.mcqsapp.quiz.ui.bookmarks.BookmarkQuestionsScreen
 import com.mcqsapp.quiz.ui.bookmarks.BookmarkQuestionsViewModel
 import com.mcqsapp.quiz.ui.bookmarks.BookmarkTopicsScreen
 import com.mcqsapp.quiz.ui.bookmarks.BookmarkTopicsViewModel
 import com.mcqsapp.quiz.ui.bookmarks.BookmarksScreen
 import com.mcqsapp.quiz.ui.bookmarks.BookmarksViewModel
+import com.mcqsapp.quiz.ui.mistakes.MistakeQuestionsScreen
+import com.mcqsapp.quiz.ui.mistakes.MistakeQuestionsViewModel
+import com.mcqsapp.quiz.ui.mistakes.MistakesScreen
+import com.mcqsapp.quiz.ui.mistakes.MistakesViewModel
 import com.mcqsapp.quiz.ui.quiz.QuizScreen
 import com.mcqsapp.quiz.ui.quiz.QuizViewModel
 import com.mcqsapp.quiz.ui.quiz.TopicScope
@@ -60,6 +66,78 @@ fun MCQSApp(container: AppContainer) {
                     navController.navigate(Routes.quiz(slug, startId, endId))
                 },
                 onBookmarksClick = { navController.navigate(Routes.BOOKMARKS) },
+                onMistakesClick = { navController.navigate(Routes.MISTAKES) },
+                onBadgesClick = { navController.navigate(Routes.BADGES) },
+            )
+        }
+
+        composable(Routes.MISTAKES) {
+            val viewModel: MistakesViewModel = viewModel(
+                factory = viewModelFactory {
+                    initializer { MistakesViewModel(context, container.progressRepository) }
+                },
+            )
+            MistakesScreen(
+                viewModel = viewModel,
+                onBack = { navController.popBackStack() },
+                onSubjectClick = { subject -> navController.navigate(Routes.mistakeQuestions(subject.slug)) },
+            )
+        }
+
+        composable(
+            route = Routes.MISTAKE_QUESTIONS,
+            arguments = listOf(navArgument("slug") { type = NavType.StringType }),
+        ) { backStackEntry ->
+            val slug = backStackEntry.arguments?.getString("slug").orEmpty()
+            val viewModel: MistakeQuestionsViewModel = viewModel(
+                factory = viewModelFactory {
+                    initializer { MistakeQuestionsViewModel(context, slug, container.questionRepository, container.progressRepository) }
+                },
+            )
+            MistakeQuestionsScreen(
+                viewModel = viewModel,
+                onBack = { navController.popBackStack() },
+                onRetry = { navController.navigate(Routes.mistakeQuiz(slug)) },
+            )
+        }
+
+        composable(
+            route = Routes.MISTAKE_QUIZ,
+            arguments = listOf(navArgument("slug") { type = NavType.StringType }),
+        ) { backStackEntry ->
+            val slug = backStackEntry.arguments?.getString("slug").orEmpty()
+            val subject = remember(slug) { SubjectCatalog.loadAll(context).first { it.slug == slug } }
+            val viewModel: QuizViewModel = viewModel(
+                factory = viewModelFactory {
+                    initializer {
+                        QuizViewModel(
+                            slug = slug,
+                            scope = null,
+                            wrongOnly = true,
+                            questionRepository = container.questionRepository,
+                            progressRepository = container.progressRepository,
+                            aggregateRepository = container.aggregateRepository,
+                            soundPlayer = container.soundPlayer,
+                        )
+                    }
+                },
+            )
+            QuizScreen(
+                viewModel = viewModel,
+                subjectName = subject.displayName,
+                onClose = { navController.popBackStack() },
+            )
+        }
+
+        composable(Routes.BADGES) {
+            val viewModel: BadgesViewModel = viewModel(
+                factory = viewModelFactory {
+                    initializer { BadgesViewModel(container.progressRepository, container.aggregateRepository) }
+                },
+            )
+            BadgesScreen(
+                viewModel = viewModel,
+                onBack = { navController.popBackStack() },
             )
         }
 

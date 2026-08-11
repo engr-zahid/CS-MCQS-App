@@ -1,5 +1,4 @@
-computer_fundamentals|Computer Fundamentals|💻|#42A5F5|11330
-computer_fundamentals_pak|Computer Fundamentals (Pak MCQs)|💻|#5C9CE6|2521
+computer_fundamentals|Computer Fundamentals|💻|#42A5F5|13851
 ict|ICT|📡|#26C6DA|11612
 it_knowledge|IT Knowledge|💡|#FFCA28|2006
 ms_office|MS Office|📄|#42A5F5|2666

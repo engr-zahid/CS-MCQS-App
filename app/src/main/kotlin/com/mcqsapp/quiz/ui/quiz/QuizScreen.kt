@@ -5,6 +5,7 @@ import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,10 +18,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -172,6 +175,7 @@ private fun QuestionContent(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f),
                     )
+                    RecentOutcomesRow(state.recentOutcomes, modifier = Modifier.padding(end = 8.dp))
                     IconButton(onClick = onToggleBookmark) {
                         Icon(
                             imageVector = if (isBookmarked) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,
@@ -282,6 +286,24 @@ private fun SessionXpPill(xp: Int) {
     }
 }
 
+@Composable
+private fun RecentOutcomesRow(outcomes: List<Boolean>, modifier: Modifier = Modifier) {
+    if (outcomes.isEmpty()) return
+    val emptyDotColor = MaterialTheme.colorScheme.outline
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = modifier) {
+        outcomes.forEach { correct ->
+            Box(
+                modifier = Modifier
+                    .size(7.dp)
+                    .background(if (correct) DuoGreen else MaterialTheme.colorScheme.error, CircleShape),
+            )
+        }
+        repeat((6 - outcomes.size).coerceAtLeast(0)) {
+            Box(modifier = Modifier.size(7.dp).background(emptyDotColor.copy(alpha = 0.3f), CircleShape))
+        }
+    }
+}
+
 private enum class OptionVisual { NEUTRAL, SELECTED_UNREVEALED, CORRECT, WRONG, DIMMED }
 
 private fun optionVisualState(state: QuizScreenState.Question, index: Int): OptionVisual = when {
@@ -339,45 +361,51 @@ private fun OptionRow(text: String, state: OptionVisual, onClick: () -> Unit) {
 }
 
 @Composable
-private fun BottomFeedbackBar(state: QuizScreenState.Question, onCheck: () -> Unit, onContinue: () -> Unit) {
+private fun BottomFeedbackBar(
+    state: QuizScreenState.Question,
+    onCheck: () -> Unit,
+    onContinue: () -> Unit,
+) {
     val isCorrect = state.selectedIndex == state.question.correctIndex
 
     Column(modifier = Modifier.navigationBarsPadding()) {
         if (state.isRevealed) {
             val accentColor = if (isCorrect) DuoGreen else MaterialTheme.colorScheme.error
-            // Capped + scrollable so a long explanation can never push the CONTINUE
-            // button off-screen and out of reach.
-            Column(
-                modifier = Modifier
-                    .heightIn(max = 260.dp)
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 16.dp),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = if (isCorrect) Icons.Filled.CheckCircle else Icons.Filled.Cancel,
-                        contentDescription = null,
-                        tint = accentColor,
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        text = if (isCorrect) "Amazing!" else "Not quite — you'll see this one again",
-                        style = MaterialTheme.typography.titleLarge,
-                        color = accentColor,
-                        fontWeight = FontWeight.Bold,
-                    )
+            Column(modifier = Modifier.fillMaxWidth().background(accentColor.copy(alpha = 0.14f))) {
+                // Capped + scrollable so a long explanation can never push the CONTINUE
+                // button off-screen and out of reach.
+                Column(
+                    modifier = Modifier
+                        .heightIn(max = 260.dp)
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp, vertical = 16.dp),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = if (isCorrect) Icons.Filled.CheckCircle else Icons.Filled.Cancel,
+                            contentDescription = null,
+                            tint = accentColor,
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = if (isCorrect) "Amazing!" else "Not quite — you'll see this one again",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = accentColor,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                    if (state.question.explanation.isNotBlank()) {
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            text = state.question.explanation,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
-                if (state.question.explanation.isNotBlank()) {
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        text = state.question.explanation,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                    DuoButton(text = "CONTINUE", onClick = onContinue)
                 }
-            }
-            Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-                DuoButton(text = "CONTINUE", onClick = onContinue)
             }
         } else {
             Column(modifier = Modifier.padding(16.dp)) {

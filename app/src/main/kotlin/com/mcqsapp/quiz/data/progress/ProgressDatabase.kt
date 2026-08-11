@@ -14,7 +14,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         SubjectAggregateEntity::class,
         BookmarkEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = false,
 )
 abstract class ProgressDatabase : RoomDatabase() {
@@ -62,6 +62,13 @@ abstract class ProgressDatabase : RoomDatabase() {
             override fun migrate(db: SupportSQLiteDatabase) = createNewTables(db)
         }
 
+        // Backs the Mistake Vault's "your answer" line.
+        private val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE question_progress ADD COLUMN lastWrongOptionIndex INTEGER")
+            }
+        }
+
         fun get(context: Context): ProgressDatabase =
             instance ?: synchronized(this) {
                 instance ?: Room.databaseBuilder(
@@ -69,7 +76,7 @@ abstract class ProgressDatabase : RoomDatabase() {
                     ProgressDatabase::class.java,
                     "progress.db",
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                     .fallbackToDestructiveMigration()
                     .build()
                     .also { instance = it }
